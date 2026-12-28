@@ -1,8 +1,16 @@
 # emuctl
 
+[Español](README.es.md)
+
 List, configure and launch Android emulators, Genymotion devices and iOS simulators from one place in the terminal.
 
 > In development and not published yet. The plan is in [docs/PLAN.md](docs/PLAN.md).
+
+```
+ ❯ ● on       Pixel 9            Android 17   Google APIs
+   ○ off      Television (4K)    Android 16   Google APIs
+   ○ off      iPhone 17e         iOS 26.3
+```
 
 ## Usage
 
@@ -36,10 +44,11 @@ graphics, `emuctl` suggests the light profile.
 
 The list shows the saved settings of the selected device.
 
-Pick each value with `←` `→` and save with `Enter`. Press `l` for the light profile, which makes the device run faster, and `o` to go back
+In the settings screen, pick each value with `←` `→` and save with `Enter`. Press `l` for the light profile, which makes the device run faster, and `o` to go back
 to the original settings: a copy is kept before the first change.
 
-Only Android Studio devices can be configured for now, and they must be stopped.
+Only Android Studio devices can be configured, and they must be stopped. Genymotion only lets other tools create, change or delete its
+devices with a paid license, so `emuctl` lists, starts and stops them.
 
 ### Remote for Android TV
 
@@ -65,7 +74,7 @@ emuctl stop <name>
 ### Requirements
 
 macOS, and at least one of Android Studio, Genymotion or Xcode. The Android SDK is found through `ANDROID_HOME`, `ANDROID_SDK_ROOT` or
-its default folder.
+its default folder. To create Android devices, install "Android SDK Command-line Tools" from the SDK Manager of Android Studio.
 
 ## Development
 
