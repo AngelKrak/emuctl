@@ -35,6 +35,12 @@
     "name": "Angel Ramirez",
     "url": "https://github.com/AngelKrak"
   },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AngelKrak/emuctl.git"
+  },
+  "bugs": "https://github.com/AngelKrak/emuctl/issues",
+  "homepage": "https://github.com/AngelKrak/emuctl#readme",
   "license": "MIT",
   "dependencies": {
     "ink": "8.0.0",
