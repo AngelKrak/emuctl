@@ -6,11 +6,7 @@ Lista, configura y abre emuladores de Android, dispositivos de Genymotion y simu
 
 > En desarrollo y sin publicar todavía. El plan está en [docs/PLAN.md](docs/PLAN.md).
 
-```
- ❯ ● encendido  Pixel 9            Android 17   Google APIs
-   ○ apagado    Television (4K)    Android 16   Google APIs
-   ○ apagado    iPhone 17e         iOS 26.3
-```
+![El menú de emuctl con dispositivos de Android e iOS](docs/images/menu.es.png)
 
 ## Uso
 
@@ -51,6 +47,8 @@ Solo se pueden configurar los dispositivos de Android Studio, y tienen que estar
 dispositivos desde otras herramientas con una licencia de pago, así que `emuctl` los lista, los abre y los apaga.
 
 ### Mando para Android TV
+
+![El mando para Android TV](docs/images/remote.es.png)
 
 Pulsa `m` sobre un Android TV o Google TV encendido para controlarlo con un mando dibujado en la terminal. Usa el teclado o haz clic en sus
 botones; las teclas se ven al lado. Pulsa `t` para escribir texto, sin acentos porque Android no los recibe por esta vía.

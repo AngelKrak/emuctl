@@ -6,11 +6,7 @@ List, configure and launch Android emulators, Genymotion devices and iOS simulat
 
 > In development and not published yet. The plan is in [docs/PLAN.md](docs/PLAN.md).
 
-```
- ❯ ● on       Pixel 9            Android 17   Google APIs
-   ○ off      Television (4K)    Android 16   Google APIs
-   ○ off      iPhone 17e         iOS 26.3
-```
+![The emuctl menu with Android and iOS devices](docs/images/menu.en.png)
 
 ## Usage
 
@@ -51,6 +47,8 @@ Only Android Studio devices can be configured, and they must be stopped. Genymot
 devices with a paid license, so `emuctl` lists, starts and stops them.
 
 ### Remote for Android TV
+
+![The remote for Android TV](docs/images/remote.en.png)
 
 Press `m` on a running Android TV or Google TV to control it with a remote drawn in the terminal. Use the keyboard or click its buttons;
 the keys are shown next to it. Press `t` to type text, without accents because Android cannot receive them this way.
