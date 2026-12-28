@@ -1,3 +1,4 @@
+import type {DeviceCreator} from './creator.js';
 import type {Device, ProviderId} from './device.js';
 import type {SettingsEditor} from './settings.js';
 import type {StartMode} from './startMode.js';
@@ -19,4 +20,6 @@ export interface DeviceProvider {
   readonly settings?: SettingsEditor;
   /** Explains how to configure the devices when there are no `settings`. */
   settingsAdvice?(): string;
+  /** Missing when this tool cannot create devices of this provider. */
+  readonly creator?: DeviceCreator;
 }

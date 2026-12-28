@@ -67,6 +67,9 @@ export const es: Messages = {
     restore: 'restaurar original',
     save: 'guardar',
     back: 'volver',
+    choose: 'elegir',
+    create: 'crear',
+    createDevice: 'nuevo dispositivo',
     cancel: 'cancelar',
   },
   power: {
@@ -85,6 +88,7 @@ export const es: Messages = {
     reading: 'Leyendo la configuración...',
     saving: 'Guardando...',
     changed: 'cambiado',
+    lightProfile: 'Perfil ligero',
     confirmDiscard:
       '¿Salir sin guardar? Pulsa s para salir o cualquier otra tecla para seguir',
     confirmRestore:
@@ -113,6 +117,22 @@ export const es: Messages = {
     microphone: 'Micrófono',
     microphoneHint:
       'Permite que el dispositivo escuche por el micrófono de tu equipo.',
+  },
+  create: {
+    title: 'Nuevo dispositivo',
+    system: 'Sistema:',
+    model: 'Modelo:',
+    name: 'Nombre:',
+    search: {
+      system: 'Elige el sistema o escribe para buscar:',
+      model: 'Elige el modelo o escribe para buscar:',
+    },
+    loading: 'Buscando los sistemas descargados...',
+    empty: 'No hay coincidencias.',
+    creating: name => `Creando ${name}...`,
+    created: name =>
+      `${name} creado. Pulsa Enter para abrirlo o c para configurarlo`,
+    nameTaken: name => `Ya hay un dispositivo llamado ${name}`,
   },
   startModes: {
     normal: {label: 'Normal', hint: 'Sigue donde lo dejaste, si puede.'},
@@ -195,6 +215,8 @@ Si el SDK de Android está en otra carpeta, pon su ruta en ANDROID_HOME.`,
   },
   errors: {
     notInstalled: tool => `${tool} no está instalado`,
+    noAvdManager:
+      'Para crear dispositivos Android, instala «Android SDK Command-line Tools» desde el SDK Manager de Android Studio',
     stopBeforeSettings:
       'Apaga el dispositivo antes de cambiar su configuración',
     emulatorClosed: 'El emulador se cerró antes de que Android arrancara',

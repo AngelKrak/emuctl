@@ -2,11 +2,13 @@ import {CommandError} from '../../shared/runCommand.js';
 import type {Device, DeviceProvider, Screen} from '../devices/index.js';
 import {
   bootSimulator,
+  createSimulator,
   shutdownSimulator,
   hasSimctl,
   readDeviceProfile,
   readSimulators,
 } from './data/simctl.js';
+import {parseRuntimeOptions} from './domain/runtimeOptions.js';
 import {parseScreen, parseSimulators, toDevice} from './domain/simulator.js';
 
 async function readScreen(bundlePath: string): Promise<Screen | null> {
@@ -49,4 +51,8 @@ export const iosSimulators: DeviceProvider = {
   listDevices,
   start: ({id}) => bootSimulator(id),
   stop: ({id}) => shutdownSimulator(id),
+  creator: {
+    listSystems: async () => parseRuntimeOptions(await readSimulators()),
+    create: createSimulator,
+  },
 };

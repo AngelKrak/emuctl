@@ -19,6 +19,7 @@ This opens a menu with every device in one list. The keys that work are always s
 | `o` | Start an Android Studio device once in another way: cold, without sound or without window |
 | `c` | Configure: screen, memory, cores, graphics, cameras and microphone |
 | `m` | Open the remote of a running Android TV |
+| `n` | Create an Android Studio device or an iOS simulator with a system that is already downloaded |
 | `/` | Search by name, system or Google software (`play store`, `google apis`, `open source`) |
 | `Tab` | Filter by Android Studio, Genymotion or iOS |
 | `r` | Refresh now (it also updates by itself) |
@@ -30,6 +31,8 @@ well, or while it is very busy, the menu warns you. If an Android Studio device 
 graphics, `emuctl` suggests the light profile.
 
 ### Settings
+
+The list shows the saved settings of the selected device.
 
 Pick each value with `←` `→` and save with `Enter`. Press `l` for the light profile, which makes the device run faster, and `o` to go back
 to the original settings: a copy is kept before the first change.

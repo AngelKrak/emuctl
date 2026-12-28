@@ -43,3 +43,17 @@ export async function bootSimulator(udid: string): Promise<void> {
 export async function shutdownSimulator(udid: string): Promise<void> {
   await runCommand('xcrun', ['simctl', 'shutdown', udid]);
 }
+
+/** Creates a simulator and returns its udid. */
+export async function createSimulator({
+  name,
+  modelId,
+  systemId,
+}: {
+  name: string;
+  modelId: string;
+  systemId: string;
+}): Promise<string> {
+  const args = ['simctl', 'create', name, modelId, systemId];
+  return (await runCommand('xcrun', args)).trim();
+}

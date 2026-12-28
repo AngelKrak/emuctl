@@ -80,6 +80,20 @@ async function openApp(genymotionDevices: Device[] = []) {
     stop: vi.fn(async () => {
       phone.state = 'off';
     }),
+    creator: {
+      listSystems: async () => [
+        {
+          id: 'image-17',
+          label: 'Android 17 (API 37.0)',
+          detail: 'Google APIs',
+          models: [
+            {id: 'pixel_10', label: 'Pixel 10'},
+            {id: 'pixel_9', label: 'Pixel 9'},
+          ],
+        },
+      ],
+      create: vi.fn(async () => 'Pixel_10_2'),
+    },
     settings: {
       read: async () => FORM,
       save: vi.fn(async () => {}),
@@ -275,6 +289,33 @@ test('starts a device in another way, also after a warning', async () => {
     expect.objectContaining({id: 'Pixel_10'}),
     'cold',
   );
+});
+
+test('shows the saved settings of the selected device', async () => {
+  const {shows, press, frame} = await openApp();
+  await shows('Memory: 2 GB');
+  expect(frame()).not.toContain('Light profile');
+  await press(DOWN);
+  await vi.waitFor(() => expect(frame()).not.toContain('Memory: 2 GB'));
+});
+
+test('creates a device step by step', async () => {
+  const {android, press, shows} = await openApp();
+  await press('n');
+  await shows('Android 17 (API 37.0) · Google APIs');
+  await press(ENTER, ...'pixel 10');
+  await shows('❯ Pixel 10');
+  await press(ENTER);
+  await shows('Name: Pixel 10 2');
+  await press('\u007F', '\u007F', ENTER);
+  await shows('already a device named Pixel 10');
+  await press(...' b', ENTER);
+  await shows('Pixel 10 b created');
+  expect(android.creator.create).toHaveBeenCalledExactlyOnceWith({
+    systemId: 'image-17',
+    modelId: 'pixel_10',
+    name: 'Pixel 10 b',
+  });
 });
 
 test('explains where to configure a device when the tool cannot', async () => {

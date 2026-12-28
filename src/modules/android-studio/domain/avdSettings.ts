@@ -224,7 +224,7 @@ export function toConfigChanges(
     ...(screen && screenChanges(screen)),
     ...(memory && {'hw.ramSize': memory}),
     ...(cores && {'hw.cpu.ncore': cores}),
-    ...(graphics && {'hw.gpu.mode': graphics}),
+    ...(graphics && {'hw.gpu.enabled': 'yes', 'hw.gpu.mode': graphics}),
     ...(cameras && {
       'hw.camera.back': cameras === 'on' ? 'virtualscene' : 'none',
       'hw.camera.front': cameras === 'on' ? 'emulated' : 'none',

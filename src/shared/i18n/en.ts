@@ -67,6 +67,9 @@ export const en = {
     restore: 'restore original',
     save: 'save',
     back: 'back',
+    choose: 'choose',
+    create: 'create',
+    createDevice: 'new device',
     cancel: 'cancel',
   },
   power: {
@@ -87,6 +90,7 @@ export const en = {
     reading: 'Reading settings...',
     saving: 'Saving...',
     changed: 'changed',
+    lightProfile: 'Light profile',
     confirmDiscard:
       'Leave without saving? Press y to leave, any other key to stay',
     confirmRestore:
@@ -113,6 +117,22 @@ export const en = {
     microphone: 'Microphone',
     microphoneHint:
       "Lets the device listen through your computer's microphone.",
+  },
+  create: {
+    title: 'New device',
+    system: 'System:',
+    model: 'Model:',
+    name: 'Name:',
+    search: {
+      system: 'Choose the system or type to search:',
+      model: 'Choose the model or type to search:',
+    },
+    loading: 'Looking for downloaded systems...',
+    empty: 'Nothing matches.',
+    creating: (name: string) => `Creating ${name}...`,
+    created: (name: string) =>
+      `${name} created. Press Enter to start it or c to configure it`,
+    nameTaken: (name: string) => `There is already a device named ${name}`,
   },
   startModes: {
     normal: {label: 'Normal', hint: 'Continues where you left it, if it can.'},
@@ -197,6 +217,8 @@ If the Android SDK is in a custom folder, set ANDROID_HOME to its path.`,
   },
   errors: {
     notInstalled: (tool: string) => `${tool} is not installed`,
+    noAvdManager:
+      'To create Android devices, install "Android SDK Command-line Tools" from the SDK Manager of Android Studio',
     stopBeforeSettings: 'Stop the device before changing its settings',
     emulatorClosed: 'The emulator closed before Android finished booting',
     stillBooting: (duration: string, log: string) =>

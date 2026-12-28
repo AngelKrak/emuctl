@@ -9,6 +9,7 @@ import {KeyHints, type KeyHint} from '../../../shared/ui/KeyHints.js';
 import {NoticeLine} from '../../../shared/ui/NoticeLine.js';
 import {DeviceDetails} from '../components/DeviceDetails.js';
 import {DeviceRow} from '../components/DeviceRow.js';
+import {SavedSettings} from '../components/SavedSettings.js';
 import {StartModePicker} from '../components/StartModePicker.js';
 import {deviceKey} from '../domain/listView.js';
 import {
@@ -43,6 +44,7 @@ export function DeviceListScreen(props: DeviceListProps) {
     ...(canChooseStart ? [['o', hints.startWith] as const] : []),
     ['c', hints.configure],
     ...(selected?.isAndroidTv ? [['m', hints.remote] as const] : []),
+    ['n', hints.createDevice],
     ['/', hints.search],
     ['Tab', hints.filter],
     ['r', hints.refresh],
@@ -97,6 +99,7 @@ export function DeviceListScreen(props: DeviceListProps) {
           }
         />
       )}
+      {list.savedSettings && <SavedSettings form={list.savedSettings} />}
       {catalog.failures.map(({label, reason}) => (
         <Text key={label} color="red" wrap="truncate">
           {text.failure(label, reason)}

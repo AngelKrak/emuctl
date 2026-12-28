@@ -19,20 +19,32 @@ export function hasOriginalConfig(directory: string): Promise<boolean> {
   return fileExists(join(directory, ORIGINAL));
 }
 
-/** Changes some keys, keeping a copy of the file as it was the first time. */
-export async function updateConfig(
+/** Changes some keys of the file. */
+export async function editConfig(
   directory: string,
   changes: Readonly<Record<string, string>>,
 ): Promise<void> {
   const config = join(directory, CONFIG);
   const text = await readFile(config, 'utf8');
-  if (!(await hasOriginalConfig(directory))) {
-    await copyFile(config, join(directory, ORIGINAL), constants.COPYFILE_EXCL);
-  }
   // Renaming is atomic: an interrupted write cannot leave half a file.
   const draft = `${config}.emuctl-draft`;
   await writeFile(draft, updateConfigText(text, changes));
   await rename(draft, config);
+}
+
+/** Changes some keys, keeping a copy of the file as it was the first time. */
+export async function updateConfig(
+  directory: string,
+  changes: Readonly<Record<string, string>>,
+): Promise<void> {
+  if (!(await hasOriginalConfig(directory))) {
+    await copyFile(
+      join(directory, CONFIG),
+      join(directory, ORIGINAL),
+      constants.COPYFILE_EXCL,
+    );
+  }
+  await editConfig(directory, changes);
 }
 
 /** Puts the original file back. */

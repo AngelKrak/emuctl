@@ -1,6 +1,7 @@
 import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {fileExists} from '../../../shared/fileExists.js';
+import {messages} from '../../../shared/i18n/index.js';
 
 /** Finds the first Android SDK that includes the emulator, or `null`. */
 export async function findSdk(): Promise<string | null> {
@@ -15,6 +16,15 @@ export async function findSdk(): Promise<string | null> {
     }
   }
   return null;
+}
+
+/** Finds the Android SDK. @throws If it is not installed. */
+export async function requireSdk(): Promise<string> {
+  const sdk = await findSdk();
+  if (!sdk) {
+    throw new Error(messages().errors.notInstalled('Android SDK'));
+  }
+  return sdk;
 }
 
 /** Directory with the `<name>.ini` file of each AVD. */

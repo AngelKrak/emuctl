@@ -2,7 +2,10 @@ import {messages} from '../../../shared/i18n/index.js';
 import type {Device, ProviderId} from './device.js';
 
 /** Identifies a device across providers. */
-export function deviceKey({provider, id}: Device): string {
+export function deviceKey({
+  provider,
+  id,
+}: Pick<Device, 'provider' | 'id'>): string {
   return `${provider}:${id}`;
 }
 

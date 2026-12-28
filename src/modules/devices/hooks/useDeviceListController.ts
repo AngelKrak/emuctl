@@ -11,10 +11,11 @@ import type {StartMode} from '../domain/startMode.js';
 import {readComputerLoad} from '../data/computerLoad.js';
 import {useDeviceSearch} from './useDeviceSearch.js';
 import type {PowerAction, PowerTasks} from './usePowerActions.js';
+import {useSavedSettings} from './useSavedSettings.js';
 import {useStartModePicker} from './useStartModePicker.js';
 
-/** Lines around the list: title, tabs, details, notice and key hints. */
-const RESERVED_ROWS = 13;
+/** Lines around the list: title, tabs, details, saved settings, notice and key hints. */
+const RESERVED_ROWS = 15;
 const MIN_LIST_ROWS = 3;
 
 /** What the user has to confirm: stopping, or starting despite a warning. */
@@ -32,6 +33,7 @@ export type DeviceListProps = {
   onPower: (device: Device, action: PowerAction, mode?: StartMode) => void;
   onConfigure: (device: Device) => void;
   onOpenRemote: (device: Device) => void;
+  onCreate: () => void;
   onRefresh: () => void;
   onChangeLanguage: () => void;
 };
@@ -67,6 +69,7 @@ export function useDeviceListController(props: DeviceListProps) {
     devices.findIndex(device => deviceKey(device) === selectedKey),
   );
   const selected = devices[selectedIndex];
+  const savedSettings = useSavedSettings(providers, selected);
   if (!selectedKey && selected) {
     // Pinned so that the selection follows its device when the order changes.
     setSelectedKey(deviceKey(selected));
@@ -211,6 +214,8 @@ export function useDeviceListController(props: DeviceListProps) {
       chooseStartMode(selected);
     } else if (input === 'c' && selected) {
       configure(selected);
+    } else if (input === 'n') {
+      props.onCreate();
     } else if (input === 'm' && selected) {
       openRemote(selected);
     } else if (input === '/') {
@@ -232,6 +237,7 @@ export function useDeviceListController(props: DeviceListProps) {
     devices,
     visibleDevices: devices.slice(firstRow, firstRow + listRows),
     selected,
+    savedSettings,
     question,
     startModes: picker.modes,
     chosenMode: picker.chosen,

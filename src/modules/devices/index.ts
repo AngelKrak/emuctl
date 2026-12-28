@@ -13,6 +13,8 @@ export type {
   SettingsValues,
 } from './domain/settings.js';
 export type {StartMode} from './domain/startMode.js';
+export type {DeviceCreator, SystemOption} from './domain/creator.js';
+export {CreateDeviceScreen} from './screens/CreateDeviceScreen.js';
 export {useCatalog} from './hooks/useCatalog.js';
 export {usePowerActions} from './hooks/usePowerActions.js';
 export {DeviceListScreen} from './screens/DeviceListScreen.js';

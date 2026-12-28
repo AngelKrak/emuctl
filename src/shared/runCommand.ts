@@ -25,11 +25,13 @@ export function runCommand(
   executable: string,
   args: string[],
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  env = process.env,
 ): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(executable, args, {
       stdio: ['ignore', 'pipe', 'pipe'],
       timeout: timeoutMs,
+      env,
     });
     let stdout = '';
     let stderr = '';

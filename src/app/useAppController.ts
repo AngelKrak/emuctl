@@ -7,10 +7,12 @@ import {
 } from '../shared/i18n/index.js';
 import {useCallback, useState} from 'react';
 import {
+  deviceKey,
   useCatalog,
   usePowerActions,
   type Device,
   type DeviceProvider,
+  type ProviderId,
 } from '../modules/devices/index.js';
 import type {Notice} from '../shared/ui/NoticeLine.js';
 
@@ -21,7 +23,8 @@ export function useAppController(providers: readonly DeviceProvider[]) {
   const [language, setLanguageState] = useState(currentLanguage);
   const [configuring, setConfiguring] = useState<Device | null>(null);
   const [controlling, setControlling] = useState<Device | null>(null);
-  const [lastDevice, setLastDevice] = useState<Device | null>(null);
+  const [creating, setCreating] = useState(false);
+  const [lastKey, setLastKey] = useState<string | null>(null);
   const {catalog, loading, refresh} = useCatalog(providers);
   const power = usePowerActions({
     providers,
@@ -30,16 +33,30 @@ export function useAppController(providers: readonly DeviceProvider[]) {
   });
 
   const openSettings = useCallback((device: Device) => {
-    setLastDevice(device);
+    setLastKey(deviceKey(device));
     setConfiguring(device);
   }, []);
 
   const openRemote = useCallback((device: Device) => {
-    setLastDevice(device);
+    setLastKey(deviceKey(device));
     setControlling(device);
   }, []);
 
   const closeRemote = useCallback(() => setControlling(null), []);
+
+  const openCreator = useCallback(() => setCreating(true), []);
+
+  const closeCreator = useCallback(() => setCreating(false), []);
+
+  const finishCreation = useCallback(
+    (created: {provider: ProviderId; id: string}, name: string) => {
+      setCreating(false);
+      setLastKey(deviceKey(created));
+      setNotice({tone: 'success', text: messages().create.created(name)});
+      void refresh(created.provider);
+    },
+    [refresh],
+  );
 
   const closeSettings = useCallback(
     (outcome: {saved: boolean; notice: Notice | null}) => {
@@ -72,7 +89,11 @@ export function useAppController(providers: readonly DeviceProvider[]) {
     setNotice,
     configuring,
     controlling,
-    lastDevice,
+    creating,
+    lastKey,
+    openCreator,
+    closeCreator,
+    finishCreation,
     openRemote,
     closeRemote,
     openSettings,

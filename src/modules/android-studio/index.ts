@@ -1,5 +1,4 @@
 import {messages} from '../../shared/i18n/index.js';
-import {cpus, totalmem} from 'node:os';
 import {readRuntimeInfo} from '../../shared/android/runtimeInfo.js';
 import type {
   Device,
@@ -17,7 +16,9 @@ import {
   updateConfig,
 } from './data/configFile.js';
 import {findRunningAvds} from './data/runningAvds.js';
-import {findSdk} from './data/sdkPaths.js';
+import {readHost} from './data/host.js';
+import {creator} from './creator.js';
+import {findSdk, requireSdk} from './data/sdkPaths.js';
 import {toDevice} from './domain/avdDevice.js';
 import {
   buildSettingsForm,
@@ -43,19 +44,11 @@ async function listDevices(): Promise<Device[]> {
   );
 }
 
-async function requireSdk(): Promise<string> {
-  const sdk = await findSdk();
-  if (!sdk) {
-    throw new Error(messages().errors.notInstalled('Android SDK'));
-  }
-  return sdk;
-}
-
 async function start({id}: Device, mode: StartMode = 'normal'): Promise<void> {
   const sdk = await requireSdk();
   const {config, directory} = await readAvd(sdk, id);
   const args = launchArguments(id, config, {
-    hostCores: cpus().length,
+    hostCores: readHost().cores,
     mode,
     snapshotStale: await isSnapshotStale(directory),
   });
@@ -85,12 +78,8 @@ async function requireStopped(id: string): Promise<void> {
 const settings: SettingsEditor = {
   async read({id}) {
     const {config, directory} = await readAvd(await requireSdk(), id);
-    const host = {
-      cores: cpus().length,
-      memoryMb: Math.floor(totalmem() / 1024 ** 2),
-    };
     return {
-      ...buildSettingsForm(config, host),
+      ...buildSettingsForm(config, readHost()),
       canRestore: await hasOriginalConfig(directory),
     };
   },
@@ -120,4 +109,5 @@ export const androidStudio: DeviceProvider = {
   startModes: ['normal', 'cold', 'silent', 'headless'],
   stop,
   settings,
+  creator,
 };

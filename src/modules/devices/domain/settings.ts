@@ -42,6 +42,14 @@ export function shiftOption(
   return options[next]?.value ?? value;
 }
 
+/** Tells whether the saved settings are those of the light profile. */
+export function usesLightProfile({
+  settings,
+  lightProfile,
+}: SettingsForm): boolean {
+  return Object.keys(changedValues(settings, lightProfile)).length === 0;
+}
+
 /** Keeps the values that differ from the saved ones. */
 export function changedValues(
   settings: readonly Setting[],
