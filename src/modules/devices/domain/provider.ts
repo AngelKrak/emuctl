@@ -14,4 +14,6 @@ export interface DeviceProvider {
   stop(device: Device): Promise<void>;
   /** Missing when the devices of this provider cannot be configured. */
   readonly settings?: SettingsEditor;
+  /** Explains how to configure the devices when there are no `settings`. */
+  settingsAdvice?(): string;
 }

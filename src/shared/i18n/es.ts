@@ -37,6 +37,8 @@ export const es: Messages = {
       `Los dispositivos de ${provider} todavía no se pueden configurar aquí`,
     remoteOnlyTv: 'El mando es solo para dispositivos Android TV',
     remoteStartFirst: name => `Abre ${name} primero para usar su mando`,
+    configureInGenymotion:
+      'Genymotion solo permite cambiar la configuración desde otras herramientas con licencia. Hazlo en la app de Genymotion',
     stopFirst: name => `Apaga ${name} antes de cambiar su configuración`,
   },
   details: {

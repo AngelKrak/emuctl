@@ -66,7 +66,7 @@ function device(overrides: Partial<Device>): Device {
 }
 
 /** Opens the interface with a phone that can be configured and a simulator. */
-async function openApp() {
+async function openApp(genymotionDevices: Device[] = []) {
   const phone = device({});
   const android = {
     id: 'android-studio',
@@ -97,7 +97,17 @@ async function openApp() {
     stop: async () => {},
   };
 
-  const {stdin, lastFrame} = render(<App providers={[android, ios]} />);
+  const genymotion: DeviceProvider = {
+    ...ios,
+    id: 'genymotion',
+    label: 'Genymotion',
+    listDevices: async () => genymotionDevices,
+    settingsAdvice: () => 'Use the Genymotion app',
+  };
+
+  const {stdin, lastFrame} = render(
+    <App providers={[android, ios, genymotion]} />,
+  );
   const shows = (text: string) =>
     vi.waitFor(() => expect(lastFrame()).toContain(text), {timeout: 5_000});
   const press = async (...keys: string[]) => {
@@ -107,7 +117,7 @@ async function openApp() {
       await new Promise(resolve => setTimeout(resolve, 50));
     }
   };
-  await shows('2 devices, 0 running');
+  await shows(`${2 + genymotionDevices.length} devices, 0 running`);
   return {phone, android, press, shows, frame: () => lastFrame() ?? ''};
 }
 
@@ -245,6 +255,13 @@ test('explains that simulators cannot be configured', async () => {
   const {press, shows} = await openApp();
   await press(DOWN, 'c');
   await shows('iOS Simulator devices cannot be configured');
+});
+
+test('explains where to configure a device when the tool cannot', async () => {
+  const pixel = device({provider: 'genymotion', id: 'uuid', name: 'Pixel 9'});
+  const {press, shows} = await openApp([pixel]);
+  await press('/', ...'pixel 9', ENTER, 'c');
+  await shows('Use the Genymotion app');
 });
 
 test('searches while typing, even letters that are shortcuts', async () => {

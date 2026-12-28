@@ -117,7 +117,9 @@ export function useDeviceListController(props: DeviceListProps) {
     if (!owner?.settings) {
       notify({
         tone: 'info',
-        text: messages().list.notConfigurable(owner?.label ?? ''),
+        text:
+          owner?.settingsAdvice?.() ??
+          messages().list.notConfigurable(owner?.label ?? ''),
       });
     } else if (device.state !== 'off' || tasks.has(deviceKey(device))) {
       notify({

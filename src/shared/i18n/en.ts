@@ -36,6 +36,8 @@ export const en = {
       `${provider} devices cannot be configured here yet`,
     remoteOnlyTv: 'The remote is only for Android TV devices',
     remoteStartFirst: (name: string) => `Start ${name} first to use its remote`,
+    configureInGenymotion:
+      'Genymotion only lets other tools change settings with a license. Use the Genymotion app instead',
     stopFirst: (name: string) => `Stop ${name} first to change its settings`,
   },
   details: {

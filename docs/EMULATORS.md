@@ -81,8 +81,8 @@ Se evita con decodificación por software en la app.
 - `admin start <nombre>` (`--coldboot`, `--no-wait`), `admin stop`, `admin wait`.
 - `admin edit`: `--width`, `--height`, `--density` (lista cerrada), `--nbcpu` 1-4, `--ram` 256-8192. El dispositivo debe estar
   apagado (código 12 si no).
-- **Licencia:** `admin details` responde con el código 14, `LICENSE_REQUIRED`, sin licencia. `list` funciona. Falta comprobar si
-  `edit`, `create`, `clone` y `delete` también la piden; la herramienta debe explicar ese código.
+- **Licencia:** `admin details` responde con el código 14, `LICENSE_REQUIRED`, sin licencia, igual que `edit`, `clone`, `delete` y
+  `hwprofiles`. `list`, `start` y `stop` funcionan. Sin licencia no se puede ni leer la configuración: el menú manda a la app de Genymotion.
 - Varios dispositivos apagados muestran el mismo `adb_serial`: identificar por `uuid`, no por serial.
 - `state` pasa a `on` antes de que Android termine de arrancar: confirmar con `sys.boot_completed`.
 - Pantalla: `list` no la incluye y sin licencia no se conoce con el dispositivo apagado; encendido, `wm size` y `nproc` por adb.
