@@ -8,5 +8,4 @@ export const styles = {
   tab: (active: boolean): TextProps =>
     active ? {inverse: true, bold: true} : {dimColor: true},
   list: {flexDirection: 'column', marginY: 1} satisfies BoxProps,
-  question: {color: 'yellow', bold: true} satisfies TextProps,
 };

@@ -2,7 +2,9 @@ import {CommandError} from '../../shared/runCommand.js';
 import type {Device, DeviceProvider, Screen} from '../devices/index.js';
 import {
   bootSimulator,
+  cloneSimulator,
   createSimulator,
+  deleteSimulator,
   shutdownSimulator,
   hasSimctl,
   readDeviceProfile,
@@ -55,4 +57,6 @@ export const iosSimulators: DeviceProvider = {
     listSystems: async () => parseRuntimeOptions(await readSimulators()),
     create: createSimulator,
   },
+  duplicate: ({id}, name) => cloneSimulator(id, name),
+  remove: ({id}) => deleteSimulator(id),
 };

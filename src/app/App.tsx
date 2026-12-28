@@ -48,11 +48,11 @@ export function App({providers}: {providers: readonly DeviceProvider[]}) {
       providers={providers}
       catalog={app.catalog}
       loading={app.loading}
-      tasks={app.power.tasks}
+      tasks={app.actions.tasks}
       notice={app.notice}
       initialKey={lastKey}
       notify={app.setNotice}
-      onPower={app.power.run}
+      onAction={app.actions.run}
       onConfigure={app.openSettings}
       onOpenRemote={app.openRemote}
       onCreate={app.openCreator}

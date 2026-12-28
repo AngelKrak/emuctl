@@ -2,6 +2,7 @@ import {join} from 'node:path';
 import {CommandError, runCommand} from '../../../shared/runCommand.js';
 
 const BOOT_TIMEOUT_MS = 300_000;
+const CLONE_TIMEOUT_MS = 300_000;
 
 let simctlFound = false;
 
@@ -42,6 +43,19 @@ export async function bootSimulator(udid: string): Promise<void> {
 
 export async function shutdownSimulator(udid: string): Promise<void> {
   await runCommand('xcrun', ['simctl', 'shutdown', udid]);
+}
+
+/** Copies a stopped simulator with its data and returns the new udid. */
+export async function cloneSimulator(
+  udid: string,
+  name: string,
+): Promise<string> {
+  const args = ['simctl', 'clone', udid, name];
+  return (await runCommand('xcrun', args, CLONE_TIMEOUT_MS)).trim();
+}
+
+export async function deleteSimulator(udid: string): Promise<void> {
+  await runCommand('xcrun', ['simctl', 'delete', udid]);
 }
 
 /** Creates a simulator and returns its udid. */

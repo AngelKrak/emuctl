@@ -7,6 +7,8 @@ export const es: Messages = {
     starting: 'iniciando',
     on: 'encendido',
     stopping: 'apagando',
+    duplicating: 'duplicando',
+    removing: 'borrando',
   },
   flavors: {
     'play-store': 'Play Store',
@@ -33,6 +35,16 @@ export const es: Messages = {
     },
     stillStarting: name => `${name} todavía se está iniciando`,
     stillStopping: name => `${name} todavía se está apagando`,
+    stillBusy: name => `Espera a que termine ${name}`,
+    confirmRemove: name =>
+      `¿Borrar ${name} con sus apps y datos? No se puede deshacer. Pulsa s para borrarlo o cualquier otra tecla para cancelar`,
+    copyNameLabel: 'Nombre de la copia:',
+    cannotDuplicate: provider =>
+      `Los dispositivos de ${provider} no se pueden duplicar desde aquí`,
+    cannotRemove: provider =>
+      `Los dispositivos de ${provider} no se pueden borrar desde aquí`,
+    stopToDuplicate: name => `Apaga ${name} antes de duplicarlo`,
+    stopToRemove: name => `Apaga ${name} antes de borrarlo`,
     notConfigurable: provider =>
       `Los dispositivos de ${provider} todavía no se pueden configurar aquí`,
     remoteOnlyTv: 'El mando es solo para dispositivos Android TV',
@@ -70,6 +82,8 @@ export const es: Messages = {
     choose: 'elegir',
     create: 'crear',
     createDevice: 'nuevo dispositivo',
+    duplicate: 'duplicar',
+    remove: 'borrar',
     cancel: 'cancelar',
   },
   power: {
@@ -81,6 +95,10 @@ export const es: Messages = {
     stopFailed: (name, reason) => `No se pudo apagar ${name}: ${reason}`,
     tryLightProfile:
       'Podría arrancar más rápido sin los gráficos en «Automático»: apágalo y configúralo (c) en el menú con el perfil ligero (l)',
+    duplicated: (name, copy) => `${name} duplicado como ${copy}`,
+    removed: name => `${name} borrado`,
+    duplicateFailed: (name, reason) => `No se pudo duplicar ${name}: ${reason}`,
+    removeFailed: (name, reason) => `No se pudo borrar ${name}: ${reason}`,
     already: (name, state) => `${name} ya está ${state}`,
   },
   settings: {
@@ -130,8 +148,7 @@ export const es: Messages = {
     loading: 'Buscando los sistemas descargados...',
     empty: 'No hay coincidencias.',
     creating: name => `Creando ${name}...`,
-    created: name =>
-      `${name} creado. Pulsa Enter para abrirlo o c para configurarlo`,
+    created: name => `${name} creado. Pulsa Enter para abrirlo`,
     nameTaken: name => `Ya hay un dispositivo llamado ${name}`,
   },
   startModes: {
@@ -217,8 +234,9 @@ Si el SDK de Android está en otra carpeta, pon su ruta en ANDROID_HOME.`,
     notInstalled: tool => `${tool} no está instalado`,
     noAvdManager:
       'Para crear dispositivos Android, instala «Android SDK Command-line Tools» desde el SDK Manager de Android Studio',
-    stopBeforeSettings:
-      'Apaga el dispositivo antes de cambiar su configuración',
+    stopFirst: 'Apaga el dispositivo primero',
+    disksNotCopyable:
+      'Sus discos apuntan a una carpeta fija, así que la copia dependería del original',
     emulatorClosed: 'El emulador se cerró antes de que Android arrancara',
     stillBooting: (duration, log) =>
       `Android sigue arrancando después de ${duration}. Registro: ${log}`,

@@ -22,4 +22,8 @@ export interface DeviceProvider {
   settingsAdvice?(): string;
   /** Missing when this tool cannot create devices of this provider. */
   readonly creator?: DeviceCreator;
+  /** Copies a stopped device with its data and returns the new id. */
+  duplicate?(device: Device, name: string): Promise<string>;
+  /** Deletes a stopped device with its data. */
+  remove?(device: Device): Promise<void>;
 }

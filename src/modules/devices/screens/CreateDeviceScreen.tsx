@@ -1,21 +1,13 @@
 import {Box, Text} from 'ink';
 import {messages} from '../../../shared/i18n/index.js';
 import {KeyHints, type KeyHint} from '../../../shared/ui/KeyHints.js';
+import {TextField} from '../../../shared/ui/TextField.js';
 import {NoticeLine} from '../../../shared/ui/NoticeLine.js';
 import {
   useCreateDeviceController,
   type CreateDeviceProps,
 } from '../hooks/useCreateDeviceController.js';
 import {styles} from './CreateDeviceScreen.styles.js';
-
-function TextField({label, value}: {label: string; value: string}) {
-  return (
-    <Text>
-      {label} <Text bold>{value}</Text>
-      <Text inverse> </Text>
-    </Text>
-  );
-}
 
 /** Guides the creation of a device, one question at a time. */
 export function CreateDeviceScreen(props: CreateDeviceProps) {

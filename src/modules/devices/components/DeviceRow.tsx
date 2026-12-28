@@ -2,18 +2,24 @@ import {messages} from '../../../shared/i18n/index.js';
 import {Box, Text} from 'ink';
 import {ElapsedTime} from '../../../shared/ui/ElapsedTime.js';
 import type {Device} from '../domain/device.js';
-import type {PowerTasks} from '../hooks/usePowerActions.js';
+import type {DeviceTasks} from '../hooks/useDeviceActions.js';
 import {stateStyles, styles} from './DeviceRow.styles.js';
 
 type Props = {
   device: Device;
   selected: boolean;
-  task: ReturnType<PowerTasks['get']>;
+  task: ReturnType<DeviceTasks['get']>;
 };
 
+const TASK_STATES = {
+  start: 'starting',
+  stop: 'stopping',
+  duplicate: 'duplicating',
+  remove: 'removing',
+} as const;
+
 export function DeviceRow({device, selected, task}: Props) {
-  const taskState = task?.action === 'start' ? 'starting' : 'stopping';
-  const state = task ? taskState : device.state;
+  const state = task ? TASK_STATES[task.action] : device.state;
   const {marker, ...stateStyle} = stateStyles[state];
   return (
     <Box {...styles.row}>

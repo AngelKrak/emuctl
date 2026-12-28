@@ -39,6 +39,6 @@ export const genymotion: DeviceProvider = {
   listDevices,
   start: async ({id}) => startInstance(await requireGmtool(), id),
   stop: async ({id}) => stopInstance(await requireGmtool(), id),
-  // gmtool neither reads nor changes the settings without a paid license.
+  // Without a paid license gmtool cannot create, copy, delete or configure.
   settingsAdvice: () => messages().list.configureInGenymotion,
 };

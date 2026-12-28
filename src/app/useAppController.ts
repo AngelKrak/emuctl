@@ -9,7 +9,7 @@ import {useCallback, useState} from 'react';
 import {
   deviceKey,
   useCatalog,
-  usePowerActions,
+  useDeviceActions,
   type Device,
   type DeviceProvider,
   type ProviderId,
@@ -26,7 +26,7 @@ export function useAppController(providers: readonly DeviceProvider[]) {
   const [creating, setCreating] = useState(false);
   const [lastKey, setLastKey] = useState<string | null>(null);
   const {catalog, loading, refresh} = useCatalog(providers);
-  const power = usePowerActions({
+  const actions = useDeviceActions({
     providers,
     notify: setNotice,
     onFinished: refresh,
@@ -84,7 +84,7 @@ export function useAppController(providers: readonly DeviceProvider[]) {
     catalog,
     loading,
     refresh,
-    power,
+    actions,
     notice,
     setNotice,
     configuring,

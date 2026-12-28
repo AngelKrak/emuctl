@@ -86,25 +86,25 @@ export function useCreateDeviceController({
   const listRows = Math.max(MIN_LIST_ROWS, rows - RESERVED_ROWS);
   const firstRow = firstVisibleRow(row, labels.length, listRows);
 
-  const searchFor = (text: string) => {
-    setSearch(text);
+  const clearSearch = () => {
+    setSearch('');
     setRow(0);
   };
 
   const choose = () => {
     if (step === 'system' && systemOptions[row]) {
       setSystem(systemOptions[row].option);
-      searchFor('');
+      clearSearch();
     } else if (step === 'model' && modelOptions[row]) {
       setModel(modelOptions[row]);
       setName(uniqueName(modelOptions[row].label, takenNames));
-      searchFor('');
+      clearSearch();
     }
   };
 
   const goBack = () => {
     setNotice(null);
-    searchFor('');
+    clearSearch();
     if (model) {
       setModel(null);
     } else if (system) {
@@ -155,12 +155,13 @@ export function useCreateDeviceController({
       }
     } else if (step === 'name') {
       setNotice(null);
-      setName(erase ? name.slice(0, -1) : name + typed);
+      setName(current => (erase ? current.slice(0, -1) : current + typed));
     } else if (key.upArrow || key.downArrow) {
       const next = row + (key.upArrow ? -1 : 1);
       setRow(Math.max(0, Math.min(next, labels.length - 1)));
     } else if (erase || typed) {
-      searchFor(erase ? search.slice(0, -1) : search + typed);
+      setSearch(current => (erase ? current.slice(0, -1) : current + typed));
+      setRow(0);
     }
   });
 

@@ -80,6 +80,8 @@ async function openApp(genymotionDevices: Device[] = []) {
     stop: vi.fn(async () => {
       phone.state = 'off';
     }),
+    duplicate: vi.fn(async () => 'copy'),
+    remove: vi.fn(async () => {}),
     creator: {
       listSystems: async () => [
         {
@@ -307,7 +309,7 @@ test('creates a device step by step', async () => {
   await shows('❯ Pixel 10');
   await press(ENTER);
   await shows('Name: Pixel 10 2');
-  await press('\u007F', '\u007F', ENTER);
+  await press('\u007F\u007F', ENTER);
   await shows('already a device named Pixel 10');
   await press(...' b', ENTER);
   await shows('Pixel 10 b created');
@@ -316,6 +318,37 @@ test('creates a device step by step', async () => {
     modelId: 'pixel_10',
     name: 'Pixel 10 b',
   });
+});
+
+test('duplicates a device with another name', async () => {
+  const {android, press, shows} = await openApp();
+  await press('d');
+  await shows('Name of the copy: Pixel 10 2');
+  await press('\u007F', 'x', ENTER);
+  await shows('Pixel 10 duplicated as Pixel 10 x');
+  expect(android.duplicate).toHaveBeenCalledWith(
+    expect.objectContaining({id: 'Pixel_10'}),
+    'Pixel 10 x',
+  );
+});
+
+test('deletes a device only when it is off and after asking', async () => {
+  const {phone, android, press, shows, frame} = await openApp();
+  await press('x');
+  await shows('Delete Pixel 10 with its apps and data?');
+  await press(ENTER);
+  expect(frame()).not.toContain('Delete Pixel 10');
+  expect(android.remove).not.toHaveBeenCalled();
+
+  phone.state = 'on';
+  await shows('1 running');
+  await press('x');
+  await shows('Stop Pixel 10 first to delete it');
+  phone.state = 'off';
+  await shows('0 running');
+  await press('x', 'y');
+  await shows('Pixel 10 deleted');
+  expect(android.remove).toHaveBeenCalledOnce();
 });
 
 test('explains where to configure a device when the tool cannot', async () => {

@@ -59,6 +59,14 @@ Sale de la carpeta de la imagen y de `tag.ids`: `playstore`, `google_apis` o `go
 no lo dicen. No mirar si está `com.android.vending`: puede existir sin ser la tienda. En Genymotion no hay etiqueta; con el dispositivo
 encendido se consultan los paquetes `com.google.android.gms` y `com.android.vending`.
 
+### Crear, duplicar y borrar
+
+- `avdmanager create avd` deja `hw.gpu.enabled=no`, `hw.gpu.mode=auto`, 2 GB y sin teclado: `emuctl` lo corrige al crear. Necesita Java; sirve el de
+  Android Studio (`Contents/jbr/Contents/Home`).
+- `avdmanager` no duplica. Se copia la carpeta `.avd` con clonado de APFS: los `.qcow2` apuntan a su base con ruta relativa. Si alguna fuera
+  absoluta, la copia dependería del original y `emuctl` no la hace.
+- Primer arranque de un Pixel 9 nuevo con Android 17: 2 min 23 s.
+
 ### Modos de arranque
 
 `-no-window` y `-no-audio` cargan la misma instantánea que el arranque normal (7 y 8 s en `Pixel_Tablet`). No usar `-no-snapshot-save`:

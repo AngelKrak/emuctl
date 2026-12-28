@@ -47,6 +47,11 @@ export function readHardwareProfiles(sdk: string): Promise<string> {
   return runAvdManager(sdk, ['list', 'device']);
 }
 
+/** Deletes an AVD with its data. */
+export async function deleteAvd(sdk: string, id: string): Promise<void> {
+  await runAvdManager(sdk, ['delete', 'avd', '--name', id]);
+}
+
 /** Creates an AVD. Fails if there is one with the same id. */
 export async function createAvd(
   sdk: string,

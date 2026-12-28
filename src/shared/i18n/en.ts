@@ -5,6 +5,8 @@ export const en = {
     starting: 'starting',
     on: 'on',
     stopping: 'stopping',
+    duplicating: 'duplicating',
+    removing: 'deleting',
   },
   flavors: {
     'play-store': 'Play Store',
@@ -32,6 +34,16 @@ export const en = {
     },
     stillStarting: (name: string) => `${name} is still starting`,
     stillStopping: (name: string) => `${name} is still stopping`,
+    stillBusy: (name: string) => `Wait until ${name} is finished`,
+    confirmRemove: (name: string) =>
+      `Delete ${name} with its apps and data? This cannot be undone. Press y to delete it, any other key to cancel`,
+    copyNameLabel: 'Name of the copy:',
+    cannotDuplicate: (provider: string) =>
+      `${provider} devices cannot be duplicated from here`,
+    cannotRemove: (provider: string) =>
+      `${provider} devices cannot be deleted from here`,
+    stopToDuplicate: (name: string) => `Stop ${name} first to duplicate it`,
+    stopToRemove: (name: string) => `Stop ${name} first to delete it`,
     notConfigurable: (provider: string) =>
       `${provider} devices cannot be configured here yet`,
     remoteOnlyTv: 'The remote is only for Android TV devices',
@@ -70,6 +82,8 @@ export const en = {
     choose: 'choose',
     create: 'create',
     createDevice: 'new device',
+    duplicate: 'duplicate',
+    remove: 'delete',
     cancel: 'cancel',
   },
   power: {
@@ -83,6 +97,12 @@ export const en = {
       `Could not stop ${name}: ${reason}`,
     tryLightProfile:
       'It could start faster without automatic graphics: stop it and configure it (c) in the menu with the light profile (l)',
+    duplicated: (name: string, copy: string) => `${name} duplicated as ${copy}`,
+    removed: (name: string) => `${name} deleted`,
+    duplicateFailed: (name: string, reason: string) =>
+      `Could not duplicate ${name}: ${reason}`,
+    removeFailed: (name: string, reason: string) =>
+      `Could not delete ${name}: ${reason}`,
     already: (name: string, state: string) => `${name} is already ${state}`,
   },
   settings: {
@@ -130,8 +150,7 @@ export const en = {
     loading: 'Looking for downloaded systems...',
     empty: 'Nothing matches.',
     creating: (name: string) => `Creating ${name}...`,
-    created: (name: string) =>
-      `${name} created. Press Enter to start it or c to configure it`,
+    created: (name: string) => `${name} created. Press Enter to start it`,
     nameTaken: (name: string) => `There is already a device named ${name}`,
   },
   startModes: {
@@ -219,7 +238,9 @@ If the Android SDK is in a custom folder, set ANDROID_HOME to its path.`,
     notInstalled: (tool: string) => `${tool} is not installed`,
     noAvdManager:
       'To create Android devices, install "Android SDK Command-line Tools" from the SDK Manager of Android Studio',
-    stopBeforeSettings: 'Stop the device before changing its settings',
+    stopFirst: 'Stop the device first',
+    disksNotCopyable:
+      'Its disks point to a fixed folder, so the copy would depend on the original',
     emulatorClosed: 'The emulator closed before Android finished booting',
     stillBooting: (duration: string, log: string) =>
       `Android is still booting after ${duration}. Log: ${log}`,

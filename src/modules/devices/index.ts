@@ -16,7 +16,7 @@ export type {StartMode} from './domain/startMode.js';
 export type {DeviceCreator, SystemOption} from './domain/creator.js';
 export {CreateDeviceScreen} from './screens/CreateDeviceScreen.js';
 export {useCatalog} from './hooks/useCatalog.js';
-export {usePowerActions} from './hooks/usePowerActions.js';
+export {useDeviceActions} from './hooks/useDeviceActions.js';
 export {DeviceListScreen} from './screens/DeviceListScreen.js';
 export {SettingsScreen} from './screens/SettingsScreen.js';
 export {deviceKey} from './domain/listView.js';

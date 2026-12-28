@@ -92,6 +92,12 @@ function isAlive(pid: number): boolean {
   }
 }
 
+/** Tells whether an AVD is in use, also while it closes and saves its state. */
+export async function isInUse(id: string, directory: string): Promise<boolean> {
+  const pid = await readEmulatorPid(directory);
+  return (pid !== null && isAlive(pid)) || (await findRunningAvds()).has(id);
+}
+
 /**
  * Asks an emulator to close and waits until it does. Its console goes away
  * first, but the AVD cannot start again until the process saves its state.

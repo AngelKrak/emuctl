@@ -1,4 +1,3 @@
-import {messages} from '../../shared/i18n/index.js';
 import {readRuntimeInfo} from '../../shared/android/runtimeInfo.js';
 import type {
   Device,
@@ -17,7 +16,7 @@ import {
 } from './data/configFile.js';
 import {findRunningAvds} from './data/runningAvds.js';
 import {readHost} from './data/host.js';
-import {creator} from './creator.js';
+import {creator, duplicate, readStoppedAvd, remove} from './avdLibrary.js';
 import {findSdk, requireSdk} from './data/sdkPaths.js';
 import {toDevice} from './domain/avdDevice.js';
 import {
@@ -69,12 +68,6 @@ async function stop({id, serial}: Device): Promise<void> {
   }
 }
 
-async function requireStopped(id: string): Promise<void> {
-  if ((await findRunningAvds()).has(id)) {
-    throw new Error(messages().errors.stopBeforeSettings);
-  }
-}
-
 const settings: SettingsEditor = {
   async read({id}) {
     const {config, directory} = await readAvd(await requireSdk(), id);
@@ -84,13 +77,11 @@ const settings: SettingsEditor = {
     };
   },
   async save({id}, values) {
-    await requireStopped(id);
-    const {directory} = await readAvd(await requireSdk(), id);
+    const {directory} = await readStoppedAvd(await requireSdk(), id);
     await updateConfig(directory, toConfigChanges(values));
   },
   async restore({id}) {
-    await requireStopped(id);
-    const {directory} = await readAvd(await requireSdk(), id);
+    const {directory} = await readStoppedAvd(await requireSdk(), id);
     await restoreOriginalConfig(directory);
   },
   async suggestsLightProfile({id}) {
@@ -110,4 +101,6 @@ export const androidStudio: DeviceProvider = {
   stop,
   settings,
   creator,
+  duplicate,
+  remove,
 };

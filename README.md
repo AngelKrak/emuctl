@@ -20,6 +20,8 @@ This opens a menu with every device in one list. The keys that work are always s
 | `c` | Configure: screen, memory, cores, graphics, cameras and microphone |
 | `m` | Open the remote of a running Android TV |
 | `n` | Create an Android Studio device or an iOS simulator with a system that is already downloaded |
+| `d` | Duplicate a stopped device with its apps and data |
+| `x` | Delete a stopped device (it asks first) |
 | `/` | Search by name, system or Google software (`play store`, `google apis`, `open source`) |
 | `Tab` | Filter by Android Studio, Genymotion or iOS |
 | `r` | Refresh now (it also updates by itself) |

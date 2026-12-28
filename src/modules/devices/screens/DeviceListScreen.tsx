@@ -6,11 +6,10 @@ import {
 } from '../../../shared/i18n/index.js';
 import {Box, Text} from 'ink';
 import {KeyHints, type KeyHint} from '../../../shared/ui/KeyHints.js';
-import {NoticeLine} from '../../../shared/ui/NoticeLine.js';
 import {DeviceDetails} from '../components/DeviceDetails.js';
 import {DeviceRow} from '../components/DeviceRow.js';
 import {SavedSettings} from '../components/SavedSettings.js';
-import {StartModePicker} from '../components/StartModePicker.js';
+import {DevicePrompt} from '../components/DevicePrompt.js';
 import {deviceKey} from '../domain/listView.js';
 import {
   useDeviceListController,
@@ -22,7 +21,7 @@ import {styles} from './DeviceListScreen.styles.js';
 export function DeviceListScreen(props: DeviceListProps) {
   const {catalog, loading, tasks, notice, providers} = props;
   const list = useDeviceListController(props);
-  const {selected} = list;
+  const {selected, commands} = list;
   const running = catalog.devices.filter(({state}) => state !== 'off').length;
   const text = messages().list;
   const {hints} = messages();
@@ -35,16 +34,19 @@ export function DeviceListScreen(props: DeviceListProps) {
     ['Enter', hints.start],
     ['Esc', hints.cancel],
   ];
-  const canChooseStart =
-    selected?.state === 'off' &&
-    providers.find(({id}) => id === selected.provider)?.startModes;
+  const nameHints: KeyHint[] = [
+    ['Enter', hints.duplicate],
+    ['Esc', hints.cancel],
+  ];
   const listHints: KeyHint[] = [
     ['↑↓', hints.move],
     ['Enter', selected && selected.state !== 'off' ? hints.stop : hints.start],
-    ...(canChooseStart ? [['o', hints.startWith] as const] : []),
+    ...(commands.canChooseStart ? [['o', hints.startWith] as const] : []),
     ['c', hints.configure],
     ...(selected?.isAndroidTv ? [['m', hints.remote] as const] : []),
     ['n', hints.createDevice],
+    ...(commands.canDuplicate ? [['d', hints.duplicate] as const] : []),
+    ...(commands.canRemove ? [['x', hints.remove] as const] : []),
     ['/', hints.search],
     ['Tab', hints.filter],
     ['r', hints.refresh],
@@ -105,24 +107,16 @@ export function DeviceListScreen(props: DeviceListProps) {
           {text.failure(label, reason)}
         </Text>
       ))}
-      {list.question && selected ? (
-        <Text {...styles.question}>
-          {list.question === 'stop'
-            ? text.confirmStop(selected.name)
-            : text.confirmStart[list.question](selected.name)}
-        </Text>
-      ) : list.chosenMode ? (
-        <StartModePicker modes={list.startModes} chosen={list.chosenMode} />
-      ) : (
-        <NoticeLine notice={notice} />
-      )}
+      <DevicePrompt commands={commands} device={selected} notice={notice} />
       <KeyHints
         hints={
           list.typing
             ? searchHints
-            : list.chosenMode
+            : commands.chosenMode
               ? startModeHints
-              : listHints
+              : commands.copyName !== null
+                ? nameHints
+                : listHints
         }
       />
     </Box>

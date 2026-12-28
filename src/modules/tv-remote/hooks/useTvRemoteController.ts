@@ -60,9 +60,9 @@ export function useTvRemoteController({name, serial, onClose}: TvRemoteProps) {
         }
         setDraft(null);
       } else if (key.backspace || key.delete) {
-        setDraft(draft.slice(0, -1));
+        setDraft(current => current && current.slice(0, -1));
       } else if (!key.ctrl && !key.meta && !key.tab) {
-        setDraft(draft + toTypeableText(input));
+        setDraft(current => (current ?? '') + toTypeableText(input));
       }
     } else if (key.escape || input === 'q') {
       onClose();
