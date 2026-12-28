@@ -1,7 +1,6 @@
 {
   "name": "emuctl",
   "version": "0.1.0",
-  "private": true,
   "description": "List, configure and launch Android emulators, Genymotion devices and iOS simulators from the terminal.",
   "keywords": [
     "android",

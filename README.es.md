@@ -17,11 +17,7 @@ crea otros nuevos y hasta usa un mando de televisor.
 ## Instalación
 
 ```sh
-git clone https://github.com/AngelKrak/emuctl.git
-cd emuctl
-npm install
-npm run build
-npm link
+npm install -g emuctl
 ```
 
 Necesitas:
@@ -122,6 +118,9 @@ archivo para volver a detectarlo.
 ## Desarrollo
 
 ```sh
+git clone https://github.com/AngelKrak/emuctl.git
+cd emuctl
+npm install
 npm run typecheck
 npm run lint
 npm test

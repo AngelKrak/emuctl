@@ -17,11 +17,7 @@ even use a TV remote.
 ## Install
 
 ```sh
-git clone https://github.com/AngelKrak/emuctl.git
-cd emuctl
-npm install
-npm run build
-npm link
+npm install -g emuctl
 ```
 
 You need:
@@ -122,6 +118,9 @@ delete the file to detect the language again.
 ## Development
 
 ```sh
+git clone https://github.com/AngelKrak/emuctl.git
+cd emuctl
+npm install
 npm run typecheck
 npm run lint
 npm test
