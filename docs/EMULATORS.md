@@ -44,6 +44,9 @@ final del comando: `-qemu -smp 3`. Comprobar con `adb shell nproc`.
 Después de cambiar la pantalla hay que arrancar en frío (`-no-snapshot-load`). Los datos se conservan. `emuctl` lo hace solo cuando
 `config.ini` es más nuevo que `snapshots/default_boot/snapshot.pb`.
 
+Al apagar un emulador que no terminó de arrancar, guarda la instantánea a medio arranque y la retoma la próxima vez. Para no volver a un
+arranque atascado, `emuctl` actualiza la fecha de `config.ini` y el siguiente es en frío.
+
 En los plegables (`hw.sensor.hinge=yes`) la bisagra está en píxeles de la pantalla original: no cambiarla.
 
 `hw.gpu.mode=auto` puede elegir dibujo por software (SwiftShader). En el equipo de prueba, una tableta de 2560x1600 no terminó de

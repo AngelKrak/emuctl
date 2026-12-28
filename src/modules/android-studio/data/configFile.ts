@@ -4,6 +4,7 @@ import {
   readFile,
   rename,
   stat,
+  utimes,
   writeFile,
 } from 'node:fs/promises';
 import {join} from 'node:path';
@@ -56,4 +57,13 @@ export async function isSnapshotStale(directory: string): Promise<boolean> {
     stat(join(directory, CONFIG)),
   ]);
   return configured.mtimeMs > saved.mtimeMs;
+}
+
+/**
+ * Makes the next start a cold one, by leaving the settings newer than the quick
+ * boot snapshot. Their content stays the same.
+ */
+export async function markSnapshotStale(directory: string): Promise<void> {
+  const now = new Date();
+  await utimes(join(directory, CONFIG), now, now);
 }

@@ -7,6 +7,7 @@ import {startAvd, stopAvd} from './data/power.js';
 import {
   hasOriginalConfig,
   isSnapshotStale,
+  markSnapshotStale,
   restoreOriginalConfig,
   updateConfig,
 } from './data/configFile.js';
@@ -59,7 +60,13 @@ async function stop({id, serial}: Device): Promise<void> {
   if (serial) {
     const sdk = await requireSdk();
     const {directory} = await readAvd(sdk, id);
+    const {booted} = await readRuntimeInfo(serial);
     await stopAvd(sdk, {id, directory, serial});
+    if (booted === false) {
+      // The emulator saves its state when it closes: loading it would bring a
+      // boot that got stuck back to the same point.
+      await markSnapshotStale(directory);
+    }
   }
 }
 
