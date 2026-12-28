@@ -12,6 +12,7 @@ function device(name: string, state: Device['state'] = 'off'): Device {
     system: null,
     apiLevel: null,
     flavor: null,
+    isAndroidTv: false,
     screen: null,
     serial: null,
     cores: null,

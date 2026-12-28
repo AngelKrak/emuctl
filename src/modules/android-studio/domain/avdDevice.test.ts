@@ -32,6 +32,7 @@ test('describes a stopped AVD from its files', () => {
     system: 'Android 17',
     apiLevel: '37.0',
     flavor: 'google-apis',
+    isAndroidTv: false,
     screen: {width: 720, height: 1616, density: 280},
     serial: null,
     cores: null,
@@ -54,6 +55,15 @@ test.each([
 ])('with booted=%s the state is %s', (booted, state) => {
   const running = {serial: 'emulator-5554', info: {...info, booted}};
   expect(toDevice({...avd, running}).state).toBe(state);
+});
+
+test.each([
+  ['android-tv', true],
+  ['google-tv,google_apis,page_size_16kb', true],
+  ['google_apis,page_size_16kb', false],
+])('with the tags %s, being a television is %s', (tags, isAndroidTv) => {
+  const config = new Map([['tag.ids', tags]]);
+  expect(toDevice({...avd, config})).toMatchObject({isAndroidTv});
 });
 
 test('still lists an AVD whose files are missing', () => {

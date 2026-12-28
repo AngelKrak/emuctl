@@ -35,6 +35,11 @@ function readPageSizeKb(config: Properties): number | null {
     : 4;
 }
 
+function isAndroidTv(config: Properties): boolean {
+  const tags = config.get('tag.ids') ?? config.get('tag.id') ?? '';
+  return tags.split(',').some(tag => /^(?:android|google)-tv/.test(tag));
+}
+
 function stateOf(running: AvdDescription['running']): DeviceState {
   if (!running) {
     return 'off';
@@ -54,6 +59,7 @@ export function toDevice(avd: AvdDescription): Device {
     system: release ? `Android ${release}` : null,
     apiLevel: readApiLevel(config),
     flavor: readFlavor(config),
+    isAndroidTv: isAndroidTv(config),
     screen: readScreen(config),
     serial: running?.serial ?? null,
     cores: running?.info.cores ?? null,

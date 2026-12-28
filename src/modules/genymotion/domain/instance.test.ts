@@ -25,6 +25,7 @@ test('hides the placeholder serial of a stopped device', () => {
     system: 'Android 15',
     apiLevel: '35',
     flavor: null,
+    isAndroidTv: false,
     screen: null,
     serial: null,
     cores: null,

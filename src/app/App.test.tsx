@@ -6,6 +6,7 @@ import type {
   SettingsForm,
 } from '../modules/devices/index.js';
 import {SLOW_START_MS} from '../modules/devices/domain/startDevice.js';
+import {adbShell} from '../shared/android/adbShell.js';
 import {saveLanguage, setLanguage} from '../shared/i18n/index.js';
 import {App} from './App.js';
 
@@ -18,6 +19,10 @@ vi.mock('../modules/devices/data/computerLoad.js', () => ({
 vi.mock('../shared/i18n/languageStore.js', () => ({
   readSavedLanguage: async () => null,
   saveLanguage: vi.fn(async () => {}),
+}));
+
+vi.mock('../shared/android/adbShell.js', () => ({
+  adbShell: vi.fn(async () => ''),
 }));
 
 const ENTER = '\r';
@@ -51,6 +56,7 @@ function device(overrides: Partial<Device>): Device {
     system: 'Android 17',
     apiLevel: '37.0',
     flavor: 'google-apis',
+    isAndroidTv: false,
     screen: null,
     serial: null,
     cores: null,
@@ -172,6 +178,36 @@ test('stops a device that is still starting', async () => {
   await new Promise(resolve => setTimeout(resolve, 100));
   expect(frame()).toContain('Pixel 10 is off');
   expect(frame()).not.toContain('Could not start');
+});
+
+test('controls a running television with the keyboard and the mouse', async () => {
+  const {phone, press, shows, frame} = await openApp();
+  await press('m');
+  await shows('only for Android TV');
+  Object.assign(phone, {
+    isAndroidTv: true,
+    state: 'on',
+    serial: 'emulator-5554',
+  });
+  await shows('1 running');
+  await press('m');
+  await shows('Remote of Pixel 10');
+
+  const sent = (command: string) =>
+    expect(adbShell).toHaveBeenLastCalledWith('emulator-5554', command);
+  await press(DOWN);
+  sent('input keyevent 20');
+
+  const lines = frame().split('\n');
+  const y = lines.findIndex(line => line.includes('MUTE'));
+  const x = lines[y]!.indexOf('MUTE');
+  await press(`\u001B[<0;${x + 1};${y + 1}M`, `\u001B[<0;${x + 1};${y + 1}m`);
+  sent('input keyevent 164');
+
+  await press('t', ...'té q', ENTER);
+  sent("input text 'te%sq'");
+  await press(ESCAPE);
+  await shows('2 devices');
 });
 
 test('explains why a device did not start', async () => {

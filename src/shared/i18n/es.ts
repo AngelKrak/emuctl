@@ -35,6 +35,8 @@ export const es: Messages = {
     stillStopping: name => `${name} todavía se está apagando`,
     notConfigurable: provider =>
       `Los dispositivos de ${provider} todavía no se pueden configurar aquí`,
+    remoteOnlyTv: 'El mando es solo para dispositivos Android TV',
+    remoteStartFirst: name => `Abre ${name} primero para usar su mando`,
     stopFirst: name => `Apaga ${name} antes de cambiar su configuración`,
   },
   details: {
@@ -47,6 +49,7 @@ export const es: Messages = {
     start: 'abrir',
     stop: 'apagar',
     configure: 'configurar',
+    remote: 'mando',
     search: 'buscar',
     filter: 'filtrar',
     refresh: 'actualizar',
@@ -103,6 +106,24 @@ export const es: Messages = {
     microphone: 'Micrófono',
     microphoneHint:
       'Permite que el dispositivo escuche por el micrófono de tu equipo.',
+  },
+  remote: {
+    title: name => `Mando de ${name}`,
+    ok: 'aceptar',
+    back: 'atrás',
+    home: 'inicio',
+    spaceKey: 'Espacio',
+    playPause: 'reproducir o pausar',
+    volume: 'volumen',
+    mute: 'silenciar',
+    power: 'encender o apagar la pantalla',
+    typeText: 'escribir texto',
+    mouse: 'También puedes hacer clic en los botones',
+    text: 'Texto:',
+    send: 'enviar',
+    cancel: 'cancelar',
+    sent: text => `Enviado: ${text}`,
+    unreachable: name => `${name} no responde. Comprueba que siga encendido`,
   },
   table: {
     name: 'NOMBRE',

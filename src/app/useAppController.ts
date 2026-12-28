@@ -20,6 +20,7 @@ export function useAppController(providers: readonly DeviceProvider[]) {
   // Changing it renders every text again.
   const [language, setLanguageState] = useState(currentLanguage);
   const [configuring, setConfiguring] = useState<Device | null>(null);
+  const [controlling, setControlling] = useState<Device | null>(null);
   const [lastDevice, setLastDevice] = useState<Device | null>(null);
   const {catalog, loading, refresh} = useCatalog(providers);
   const power = usePowerActions({
@@ -32,6 +33,13 @@ export function useAppController(providers: readonly DeviceProvider[]) {
     setLastDevice(device);
     setConfiguring(device);
   }, []);
+
+  const openRemote = useCallback((device: Device) => {
+    setLastDevice(device);
+    setControlling(device);
+  }, []);
+
+  const closeRemote = useCallback(() => setControlling(null), []);
 
   const closeSettings = useCallback(
     (outcome: {saved: boolean; notice: Notice | null}) => {
@@ -63,7 +71,10 @@ export function useAppController(providers: readonly DeviceProvider[]) {
     notice,
     setNotice,
     configuring,
+    controlling,
     lastDevice,
+    openRemote,
+    closeRemote,
     openSettings,
     closeSettings,
   };

@@ -10,6 +10,7 @@ const pixel: Device = {
   system: 'Android 17',
   apiLevel: '37.0',
   flavor: 'play-store',
+  isAndroidTv: false,
   screen: {width: 720, height: 1616, density: 280},
   serial: 'emulator-5580',
   cores: 3,

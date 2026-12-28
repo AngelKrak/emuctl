@@ -29,6 +29,7 @@ export type DeviceListProps = {
   notify: (notice: Notice | null) => void;
   onPower: (device: Device, action: PowerAction) => void;
   onConfigure: (device: Device) => void;
+  onOpenRemote: (device: Device) => void;
   onRefresh: () => void;
   onChangeLanguage: () => void;
 };
@@ -128,6 +129,17 @@ export function useDeviceListController(props: DeviceListProps) {
     }
   };
 
+  const openRemote = (device: Device) => {
+    const {remoteOnlyTv, remoteStartFirst} = messages().list;
+    if (!device.isAndroidTv) {
+      notify({tone: 'info', text: remoteOnlyTv});
+    } else if (device.state !== 'on') {
+      notify({tone: 'info', text: remoteStartFirst(device.name)});
+    } else {
+      props.onOpenRemote(device);
+    }
+  };
+
   useInput((input, key) => {
     if (question) {
       setAsked(null);
@@ -158,6 +170,8 @@ export function useDeviceListController(props: DeviceListProps) {
       finder.clear();
     } else if (input === 'c' && selected) {
       configure(selected);
+    } else if (input === 'm' && selected) {
+      openRemote(selected);
     } else if (input === '/') {
       finder.open();
     } else if (input === 'r') {

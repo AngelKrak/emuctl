@@ -56,6 +56,12 @@ Sale de la carpeta de la imagen y de `tag.ids`: `playstore`, `google_apis` o `go
 no lo dicen. No mirar si está `com.android.vending`: puede existir sin ser la tienda. En Genymotion no hay etiqueta; con el dispositivo
 encendido se consultan los paquetes `com.google.android.gms` y `com.android.vending`.
 
+### Mando de Android TV
+
+- Teclas: `input keyevent <código>`. Admite varios códigos en una llamada: 1 tardó 0,7 s y 3 tardaron 1,7 s en `Television_4K`.
+- Texto: `input text`, solo ASCII; los espacios se escriben `%s`. Las comillas simples evitan que el shell del dispositivo lo interprete.
+- Ink 8 descarta los eventos del ratón: se leen de `stdin` (modo SGR, `ESC[?1000h` y `ESC[?1006h`) y hay que desactivarlos al salir.
+
 ### 16 KB
 
 `tag.ids` contiene `page_size_16kb` y la imagen termina en `ps16k`. Confirmar con `adb shell getconf PAGE_SIZE` = 16384.

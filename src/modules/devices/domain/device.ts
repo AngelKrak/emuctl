@@ -28,6 +28,8 @@ export type Device = {
   apiLevel: string | null;
   /** `null` on iOS and when it cannot be known. */
   flavor: AndroidFlavor | null;
+  /** Android TV or Google TV, which are used with a remote. */
+  isAndroidTv: boolean;
   screen: Screen | null;
   /** adb serial, only while the device is running. */
   serial: string | null;

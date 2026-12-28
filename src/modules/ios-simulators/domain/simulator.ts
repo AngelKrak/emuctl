@@ -80,6 +80,7 @@ export function toDevice(simulator: Simulator, screen: Screen | null): Device {
     system: simulator.runtime,
     apiLevel: null,
     flavor: null,
+    isAndroidTv: false,
     screen,
     serial: null,
     cores: null,

@@ -4,12 +4,13 @@ import {
   SettingsScreen,
   type DeviceProvider,
 } from '../modules/devices/index.js';
+import {TvRemoteScreen} from '../modules/tv-remote/index.js';
 import {useAppController} from './useAppController.js';
 
 /** The interactive interface. */
 export function App({providers}: {providers: readonly DeviceProvider[]}) {
   const app = useAppController(providers);
-  const {configuring, lastDevice} = app;
+  const {configuring, controlling, lastDevice} = app;
   const editor = providers.find(
     ({id}) => id === configuring?.provider,
   )?.settings;
@@ -20,6 +21,15 @@ export function App({providers}: {providers: readonly DeviceProvider[]}) {
         device={configuring}
         editor={editor}
         onClose={app.closeSettings}
+      />
+    );
+  }
+  if (controlling?.serial) {
+    return (
+      <TvRemoteScreen
+        name={controlling.name}
+        serial={controlling.serial}
+        onClose={app.closeRemote}
       />
     );
   }
@@ -34,6 +44,7 @@ export function App({providers}: {providers: readonly DeviceProvider[]}) {
       notify={app.setNotice}
       onPower={app.power.run}
       onConfigure={app.openSettings}
+      onOpenRemote={app.openRemote}
       onChangeLanguage={app.changeLanguage}
       onRefresh={() => void app.refresh()}
     />

@@ -54,6 +54,7 @@ export function toDevice(instance: Instance, info: RuntimeInfo | null): Device {
     system: release ? `Android ${release}` : null,
     apiLevel: image?.api_version ?? null,
     flavor: flavorOf(info),
+    isAndroidTv: false,
     screen: info?.resolution ? {...info.resolution, density: null} : null,
     serial: runningSerial(instance),
     cores: info?.cores ?? null,

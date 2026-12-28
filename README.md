@@ -17,6 +17,7 @@ This opens a menu with every device in one list. The keys that work are always s
 | `↑` `↓` | Move |
 | `Enter` | Start the device, or stop it if it is running or still starting (it asks first) |
 | `c` | Configure: screen, memory, cores, graphics, cameras and microphone |
+| `m` | Open the remote of a running Android TV |
 | `/` | Search by name, system or Google software (`play store`, `google apis`, `open source`) |
 | `Tab` | Filter by Android Studio, Genymotion or iOS |
 | `r` | Refresh now (it also updates by itself) |
@@ -33,6 +34,11 @@ Pick each value with `←` `→` and save with `Enter`. Press `l` for the light 
 to the original settings: a copy is kept before the first change.
 
 Only Android Studio devices can be configured for now, and they must be stopped.
+
+### Remote for Android TV
+
+Press `m` on a running Android TV or Google TV to control it with a remote drawn in the terminal. Use the keyboard or click its buttons;
+the keys are shown next to it. Press `t` to type text, without accents because Android cannot receive them this way.
 
 ### Language
 

@@ -34,6 +34,8 @@ export const en = {
     stillStopping: (name: string) => `${name} is still stopping`,
     notConfigurable: (provider: string) =>
       `${provider} devices cannot be configured here yet`,
+    remoteOnlyTv: 'The remote is only for Android TV devices',
+    remoteStartFirst: (name: string) => `Start ${name} first to use its remote`,
     stopFirst: (name: string) => `Stop ${name} first to change its settings`,
   },
   details: {
@@ -46,6 +48,7 @@ export const en = {
     start: 'start',
     stop: 'stop',
     configure: 'configure',
+    remote: 'remote',
     search: 'search',
     filter: 'filter',
     refresh: 'refresh',
@@ -102,6 +105,25 @@ export const en = {
     microphone: 'Microphone',
     microphoneHint:
       "Lets the device listen through your computer's microphone.",
+  },
+  remote: {
+    title: (name: string) => `Remote of ${name}`,
+    ok: 'select',
+    back: 'back',
+    home: 'home',
+    spaceKey: 'Space',
+    playPause: 'play or pause',
+    volume: 'volume',
+    mute: 'mute',
+    power: 'turn the screen on or off',
+    typeText: 'type text',
+    mouse: 'You can also click the buttons',
+    text: 'Text:',
+    send: 'send',
+    cancel: 'cancel',
+    sent: (text: string) => `Sent: ${text}`,
+    unreachable: (name: string) =>
+      `${name} does not answer. Check that it is still running`,
   },
   table: {
     name: 'NAME',

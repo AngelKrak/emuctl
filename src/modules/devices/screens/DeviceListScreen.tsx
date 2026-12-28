@@ -32,6 +32,7 @@ export function DeviceListScreen(props: DeviceListProps) {
     ['↑↓', hints.move],
     ['Enter', selected && selected.state !== 'off' ? hints.stop : hints.start],
     ['c', hints.configure],
+    ...(selected?.isAndroidTv ? [['m', hints.remote] as const] : []),
     ['/', hints.search],
     ['Tab', hints.filter],
     ['r', hints.refresh],
