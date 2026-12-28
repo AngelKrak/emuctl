@@ -66,6 +66,8 @@ export const es: Messages = {
     off: name => `${name} está apagado`,
     startFailed: (name, reason) => `No se pudo abrir ${name}: ${reason}`,
     stopFailed: (name, reason) => `No se pudo apagar ${name}: ${reason}`,
+    tryLightProfile:
+      'Podría arrancar más rápido sin los gráficos en «Automático»: apágalo y configúralo (c) en el menú con el perfil ligero (l)',
     already: (name, state) => `${name} ya está ${state}`,
   },
   settings: {

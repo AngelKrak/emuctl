@@ -67,6 +67,8 @@ export const en = {
       `Could not start ${name}: ${reason}`,
     stopFailed: (name: string, reason: string) =>
       `Could not stop ${name}: ${reason}`,
+    tryLightProfile:
+      'It could start faster without automatic graphics: stop it and configure it (c) in the menu with the light profile (l)',
     already: (name: string, state: string) => `${name} is already ${state}`,
   },
   settings: {

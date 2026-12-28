@@ -1,6 +1,10 @@
 import {expect, test} from 'vitest';
 import {parseProperties} from '../../../shared/properties.js';
-import {buildSettingsForm, toConfigChanges} from './avdSettings.js';
+import {
+  buildSettingsForm,
+  hasAutomaticGraphics,
+  toConfigChanges,
+} from './avdSettings.js';
 
 const HOST = {cores: 4, memoryMb: 16_384};
 const PHONE = `hw.lcd.width=1344
@@ -44,6 +48,15 @@ test('a foldable keeps its screen', () => {
   const {settings, lightProfile} = build(`${PHONE}\nhw.sensor.hinge=yes`);
   expect(settings.map(({key}) => key)).not.toContain('screen');
   expect(lightProfile).not.toHaveProperty('screen');
+});
+
+test.each([
+  ['hw.gpu.mode=auto', true],
+  ['', true],
+  ['hw.gpu.mode=host', false],
+  ['hw.gpu.mode=software', false],
+])('automatic graphics with "%s": %s', (config, automatic) => {
+  expect(hasAutomaticGraphics(parseProperties(config))).toBe(automatic);
 });
 
 test('writes only what changed', () => {

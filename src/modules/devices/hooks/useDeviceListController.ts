@@ -87,7 +87,9 @@ export function useDeviceListController(props: DeviceListProps) {
 
   const togglePower = (device: Device) => {
     const task = tasks.get(deviceKey(device));
-    if (task) {
+    // Right after launching there is nothing to stop yet.
+    const canCancel = task?.action === 'start' && device.state !== 'off';
+    if (task && !canCancel) {
       const {stillStarting, stillStopping} = messages().list;
       const explain = task.action === 'start' ? stillStarting : stillStopping;
       notify({tone: 'info', text: explain(device.name)});

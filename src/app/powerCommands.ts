@@ -2,6 +2,7 @@ import {messages} from '../shared/i18n/index.js';
 import {
   loadCatalog,
   matchDevices,
+  startDevice,
   type Device,
   type DeviceProvider,
 } from '../modules/devices/index.js';
@@ -71,12 +72,17 @@ export async function startCommand(query: string): Promise<number> {
     console.log(text.already(name, messages().states[state]));
     return state === 'stopping' ? 1 : 0;
   }
-  return run(
+  let slow = false;
+  const exitCode = await run(
     text.starting(name),
-    providerOf(device).start(device),
+    startDevice(providerOf(device), device, () => (slow = true)),
     text.ready(name),
     reason => text.startFailed(name, reason),
   );
+  if (slow) {
+    console.error(text.tryLightProfile);
+  }
+  return exitCode;
 }
 
 /** Stops a device by name or id. @returns The process exit code. */

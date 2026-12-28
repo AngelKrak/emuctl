@@ -27,6 +27,8 @@ export interface SettingsEditor {
   save(device: Device, values: SettingsValues): Promise<void>;
   /** Goes back to the settings from before the first change. */
   restore(device: Device): Promise<void>;
+  /** Tells whether the light profile is likely to fix a slow start. */
+  suggestsLightProfile(device: Device): Promise<boolean>;
 }
 
 /** Returns the option that is `step` places away, going around the ends. */

@@ -5,6 +5,7 @@ import type {
   DeviceProvider,
   SettingsForm,
 } from '../modules/devices/index.js';
+import {SLOW_START_MS} from '../modules/devices/domain/startDevice.js';
 import {saveLanguage, setLanguage} from '../shared/i18n/index.js';
 import {App} from './App.js';
 
@@ -76,6 +77,7 @@ async function openApp() {
       read: async () => FORM,
       save: vi.fn(async () => {}),
       restore: vi.fn(async () => {}),
+      suggestsLightProfile: async () => true,
     },
   } satisfies DeviceProvider;
   const ios: DeviceProvider = {
@@ -107,6 +109,7 @@ async function openApp() {
 vi.setConfig({testTimeout: 20_000});
 
 afterEach(() => {
+  vi.restoreAllMocks();
   setLanguage('en');
   computer.waitingProcesses = 1;
 });
@@ -125,6 +128,50 @@ test('starts a device and asks before stopping it', async () => {
   await press(ENTER, 'y');
   await shows('Pixel 10 is off');
   expect(android.stop).toHaveBeenCalledOnce();
+});
+
+test('suggests the light profile when a device starts slowly', async () => {
+  const wait = globalThis.setTimeout;
+  vi.spyOn(globalThis, 'setTimeout').mockImplementation(((
+    callback: () => void,
+    delay?: number,
+  ) =>
+    wait(callback, delay === SLOW_START_MS ? 0 : delay)) as typeof setTimeout);
+  const {phone, android, press, shows} = await openApp();
+  let finishBooting = () => {};
+  android.start.mockImplementation(async () => {
+    await new Promise<void>(resolve => (finishBooting = resolve));
+    phone.state = 'on';
+  });
+  await press(ENTER);
+  await shows('Pixel 10 is still starting');
+  await shows('It could start faster');
+
+  finishBooting();
+  await shows('Pixel 10 is ready');
+  await shows('It could start faster');
+});
+
+test('stops a device that is still starting', async () => {
+  const {phone, android, press, shows, frame} = await openApp();
+  let failStart: (error: Error) => void = () => {};
+  android.start.mockImplementation(
+    () => new Promise<void>((_, reject) => (failStart = reject)),
+  );
+  await press(ENTER, ENTER);
+  await shows('Pixel 10 is still starting');
+
+  phone.state = 'starting';
+  await shows('1 running');
+  await press(ENTER);
+  await shows('Stop Pixel 10?');
+  await press('y');
+  await shows('Pixel 10 is off');
+
+  failStart(new Error('the emulator closed'));
+  await new Promise(resolve => setTimeout(resolve, 100));
+  expect(frame()).toContain('Pixel 10 is off');
+  expect(frame()).not.toContain('Could not start');
 });
 
 test('explains why a device did not start', async () => {

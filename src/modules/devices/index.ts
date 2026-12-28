@@ -17,5 +17,6 @@ export {usePowerActions} from './hooks/usePowerActions.js';
 export {DeviceListScreen} from './screens/DeviceListScreen.js';
 export {SettingsScreen} from './screens/SettingsScreen.js';
 export {deviceKey} from './domain/listView.js';
+export {startDevice} from './domain/startDevice.js';
 export {matchDevices} from './domain/matchDevices.js';
 export {loadCatalog, type Catalog} from './domain/catalog.js';

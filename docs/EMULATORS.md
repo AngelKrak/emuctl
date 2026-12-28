@@ -47,7 +47,8 @@ Después de cambiar la pantalla hay que arrancar en frío (`-no-snapshot-load`).
 En los plegables (`hw.sensor.hinge=yes`) la bisagra está en píxeles de la pantalla original: no cambiarla.
 
 `hw.gpu.mode=auto` puede elegir dibujo por software (SwiftShader). En el equipo de prueba, una tableta de 2560x1600 no terminó de
-arrancar en 6 minutos: casi todo el tiempo se fue en `composer3-service.ranchu`. Usar `host`.
+arrancar en 6 minutos: casi todo el tiempo se fue en `composer3-service.ranchu`. Usar `host`. Si un arranque
+pasa de 2 minutos en `auto`, `emuctl` sugiere el perfil ligero.
 
 ### Play Store, Google APIs o código abierto
 

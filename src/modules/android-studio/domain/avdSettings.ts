@@ -115,8 +115,17 @@ function coresSetting(config: Properties, host: Host): Setting {
   };
 }
 
+function readGraphics(config: Properties): string {
+  return config.get('hw.gpu.mode') || 'auto';
+}
+
+/** Automatic graphics may draw by software, which is very slow. */
+export function hasAutomaticGraphics(config: Properties): boolean {
+  return readGraphics(config) === 'auto';
+}
+
 function graphicsSetting(config: Properties): Setting {
-  const value = config.get('hw.gpu.mode') || 'auto';
+  const value = readGraphics(config);
   const options = [
     {value: 'auto', label: messages().settings.graphicsAuto},
     {value: 'host', label: messages().settings.graphicsHost},

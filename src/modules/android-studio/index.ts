@@ -13,7 +13,11 @@ import {
 import {findRunningAvds} from './data/runningAvds.js';
 import {findSdk} from './data/sdkPaths.js';
 import {toDevice} from './domain/avdDevice.js';
-import {buildSettingsForm, toConfigChanges} from './domain/avdSettings.js';
+import {
+  buildSettingsForm,
+  hasAutomaticGraphics,
+  toConfigChanges,
+} from './domain/avdSettings.js';
 import {launchArguments} from './domain/launchArguments.js';
 
 async function listDevices(): Promise<Device[]> {
@@ -86,6 +90,10 @@ const settings: SettingsEditor = {
     await requireStopped(id);
     const {directory} = await readAvd(await requireSdk(), id);
     await restoreOriginalConfig(directory);
+  },
+  async suggestsLightProfile({id}) {
+    const {config} = await readAvd(await requireSdk(), id);
+    return hasAutomaticGraphics(config);
   },
 };
 

@@ -15,7 +15,7 @@ This opens a menu with every device in one list. The keys that work are always s
 | Key | Action |
 |---|---|
 | `↑` `↓` | Move |
-| `Enter` | Start the device, or stop it if it is running (it asks first) |
+| `Enter` | Start the device, or stop it if it is running or still starting (it asks first) |
 | `c` | Configure: screen, memory, cores, graphics, cameras and microphone |
 | `/` | Search by name, system or Google software (`play store`, `google apis`, `open source`) |
 | `Tab` | Filter by Android Studio, Genymotion or iOS |
@@ -24,7 +24,8 @@ This opens a menu with every device in one list. The keys that work are always s
 | `q` | Quit; running devices stay open |
 
 The list updates by itself, also when you start or stop a device elsewhere. Before starting one more device than the computer can handle
-well, or while it is very busy, the menu warns you.
+well, or while it is very busy, the menu warns you. If an Android Studio device takes more than two minutes to start with automatic
+graphics, `emuctl` suggests the light profile.
 
 ### Settings
 
