@@ -1,0 +1,45 @@
+{
+  "name": "emuctl",
+  "version": "0.0.0",
+  "private": true,
+  "description": "List, configure and launch Android emulators, Genymotion devices and iOS simulators from the terminal.",
+  "type": "module",
+  "bin": {
+    "emuctl": "dist/main.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run"
+  },
+  "author": {
+    "name": "Angel Ramirez",
+    "url": "https://github.com/AngelKrak"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "ink": "8.0.0",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "24.19.5",
+    "@types/react": "19.3.4",
+    "eslint": "10.17.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "ink-testing-library": "4.0.0",
+    "prettier": "3.10.3",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.77.0",
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  }
+}
