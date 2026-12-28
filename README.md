@@ -16,6 +16,7 @@ This opens a menu with every device in one list. The keys that work are always s
 |---|---|
 | `↑` `↓` | Move |
 | `Enter` | Start the device, or stop it if it is running or still starting (it asks first) |
+| `o` | Start an Android Studio device once in another way: cold, without sound or without window |
 | `c` | Configure: screen, memory, cores, graphics, cameras and microphone |
 | `m` | Open the remote of a running Android TV |
 | `/` | Search by name, system or Google software (`play store`, `google apis`, `open source`) |
@@ -50,6 +51,7 @@ English and Spanish. It follows the language of the terminal or the system until
 ```sh
 emuctl list --json    # unknown values are null
 emuctl start <name>   # waits until the device is ready
+emuctl start <name> --headless    # or --cold, --silent; Android Studio only
 emuctl stop <name>
 ```
 

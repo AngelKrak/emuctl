@@ -7,9 +7,11 @@ import type {Device, ProviderId} from '../domain/device.js';
 import {deviceKey, filterDevices, firstVisibleRow} from '../domain/listView.js';
 import type {DeviceProvider} from '../domain/provider.js';
 import {startWarning, type StartWarning} from '../domain/startWarning.js';
+import type {StartMode} from '../domain/startMode.js';
 import {readComputerLoad} from '../data/computerLoad.js';
 import {useDeviceSearch} from './useDeviceSearch.js';
 import type {PowerAction, PowerTasks} from './usePowerActions.js';
+import {useStartModePicker} from './useStartModePicker.js';
 
 /** Lines around the list: title, tabs, details, notice and key hints. */
 const RESERVED_ROWS = 13;
@@ -27,7 +29,7 @@ export type DeviceListProps = {
   /** Device selected at first, to come back to it from another screen. */
   initialKey: string | null;
   notify: (notice: Notice | null) => void;
-  onPower: (device: Device, action: PowerAction) => void;
+  onPower: (device: Device, action: PowerAction, mode?: StartMode) => void;
   onConfigure: (device: Device) => void;
   onOpenRemote: (device: Device) => void;
   onRefresh: () => void;
@@ -43,6 +45,12 @@ export function useDeviceListController(props: DeviceListProps) {
   const [provider, setProvider] = useState<ProviderId | null>(null);
   const [selectedKey, setSelectedKey] = useState(props.initialKey);
   const [asked, setAsked] = useState<Question | null>(null);
+  const [startMode, setStartMode] = useState<StartMode>('normal');
+  const picker = useStartModePicker(mode => {
+    if (selected) {
+      start(selected, mode);
+    }
+  });
 
   const tabs = [
     {id: null, label: messages().list.all},
@@ -70,6 +78,9 @@ export function useDeviceListController(props: DeviceListProps) {
   if (asked && !question) {
     setAsked(null);
   }
+  if (picker.chosen && selected?.state !== 'off') {
+    picker.close();
+  }
   const listRows = Math.max(MIN_LIST_ROWS, rows - RESERVED_ROWS);
   const firstRow = firstVisibleRow(selectedIndex, devices.length, listRows);
 
@@ -86,6 +97,19 @@ export function useDeviceListController(props: DeviceListProps) {
     setProvider(tabs[(current + step + tabs.length) % tabs.length]!.id);
   };
 
+  const start = (device: Device, mode: StartMode) => {
+    const running = catalog.devices.filter(
+      other => other.state !== 'off' || tasks.has(deviceKey(other)),
+    );
+    const warning = startWarning(running.length, readComputerLoad());
+    if (warning) {
+      setStartMode(mode);
+      setAsked(warning);
+    } else {
+      props.onPower(device, 'start', mode);
+    }
+  };
+
   const togglePower = (device: Device) => {
     const task = tasks.get(deviceKey(device));
     // Right after launching there is nothing to stop yet.
@@ -99,16 +123,21 @@ export function useDeviceListController(props: DeviceListProps) {
     setSelectedKey(deviceKey(device));
     if (device.state !== 'off') {
       setAsked('stop');
-      return;
-    }
-    const running = catalog.devices.filter(
-      other => other.state !== 'off' || tasks.has(deviceKey(other)),
-    );
-    const warning = startWarning(running.length, readComputerLoad());
-    if (warning) {
-      setAsked(warning);
     } else {
-      props.onPower(device, 'start');
+      start(device, 'normal');
+    }
+  };
+
+  const chooseStartMode = (device: Device) => {
+    const owner = providers.find(({id}) => id === device.provider);
+    const {onlyNormalStart, alreadyStarted} = messages().list;
+    if (!owner?.startModes) {
+      notify({tone: 'info', text: onlyNormalStart(owner?.label ?? '')});
+    } else if (device.state !== 'off' || tasks.has(deviceKey(device))) {
+      notify({tone: 'info', text: alreadyStarted(device.name)});
+    } else {
+      setSelectedKey(deviceKey(device));
+      picker.open(owner.startModes);
     }
   };
 
@@ -146,8 +175,16 @@ export function useDeviceListController(props: DeviceListProps) {
     if (question) {
       setAsked(null);
       if (selected && isYes(input)) {
-        props.onPower(selected, question === 'stop' ? 'stop' : 'start');
+        if (question === 'stop') {
+          props.onPower(selected, 'stop');
+        } else {
+          props.onPower(selected, 'start', startMode);
+        }
       }
+      return;
+    }
+    if (picker.chosen) {
+      picker.handleKey(key);
       return;
     }
     if (key.upArrow || key.downArrow) {
@@ -170,6 +207,8 @@ export function useDeviceListController(props: DeviceListProps) {
       nextTab(key.leftArrow || key.shift ? -1 : 1);
     } else if (key.escape) {
       finder.clear();
+    } else if (input === 'o' && selected) {
+      chooseStartMode(selected);
     } else if (input === 'c' && selected) {
       configure(selected);
     } else if (input === 'm' && selected) {
@@ -194,5 +233,7 @@ export function useDeviceListController(props: DeviceListProps) {
     visibleDevices: devices.slice(firstRow, firstRow + listRows),
     selected,
     question,
+    startModes: picker.modes,
+    chosenMode: picker.chosen,
   };
 }

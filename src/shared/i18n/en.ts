@@ -36,6 +36,10 @@ export const en = {
       `${provider} devices cannot be configured here yet`,
     remoteOnlyTv: 'The remote is only for Android TV devices',
     remoteStartFirst: (name: string) => `Start ${name} first to use its remote`,
+    onlyNormalStart: (provider: string) =>
+      `${provider} devices only start in the normal way`,
+    alreadyStarted: (name: string) =>
+      `Stop ${name} first to start it in another way`,
     configureInGenymotion:
       'Genymotion only lets other tools change settings with a license. Use the Genymotion app instead',
     stopFirst: (name: string) => `Stop ${name} first to change its settings`,
@@ -49,6 +53,7 @@ export const en = {
     move: 'move',
     start: 'start',
     stop: 'stop',
+    startWith: 'start options',
     configure: 'configure',
     remote: 'remote',
     search: 'search',
@@ -62,6 +67,7 @@ export const en = {
     restore: 'restore original',
     save: 'save',
     back: 'back',
+    cancel: 'cancel',
   },
   power: {
     starting: (name: string) => `Starting ${name}`,
@@ -108,6 +114,18 @@ export const en = {
     microphoneHint:
       "Lets the device listen through your computer's microphone.",
   },
+  startModes: {
+    normal: {label: 'Normal', hint: 'Continues where you left it, if it can.'},
+    cold: {
+      label: 'Cold',
+      hint: 'Boots Android from scratch: slower, but fixes a device in a bad state. Keeps your data.',
+    },
+    silent: {label: 'No sound', hint: 'Without sound or microphone.'},
+    headless: {
+      label: 'No window',
+      hint: 'Without window or sound, for automated tests. Stop it from here.',
+    },
+  },
   remote: {
     title: (name: string) => `Remote of ${name}`,
     ok: 'select',
@@ -148,6 +166,11 @@ Commands:
   start <name>   Start a device and wait until it is ready
   stop <name>    Stop a device
 
+Options for start (Android Studio only):
+  --cold         Boot from scratch, keeping the data
+  --silent       Without sound
+  --headless     Without window or sound
+
 Options:
   -h, --help     Show this help
 
@@ -164,6 +187,8 @@ If the Android SDK is in a custom folder, set ANDROID_HOME to its path.`,
     unexpectedArgument: (argument: string) =>
       `Unexpected argument: ${argument}`,
     jsonOnlyWithList: '--json only works with list',
+    modeOnlyWithStart: (option: string) => `${option} only works with start`,
+    oneModeOnly: 'Use only one of --cold, --silent and --headless',
     whichDevice: (command: string) => `Which device? emuctl ${command} <name>`,
     noSuchDevice: (name: string) =>
       `There is no device named "${name}". See them with: emuctl list`,

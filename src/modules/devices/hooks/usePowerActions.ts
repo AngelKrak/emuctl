@@ -5,6 +5,7 @@ import type {Device, ProviderId} from '../domain/device.js';
 import {deviceKey} from '../domain/listView.js';
 import type {DeviceProvider} from '../domain/provider.js';
 import {startDevice} from '../domain/startDevice.js';
+import type {StartMode} from '../domain/startMode.js';
 
 export type PowerAction = 'start' | 'stop';
 
@@ -28,7 +29,7 @@ export function usePowerActions({providers, notify, onFinished}: Options) {
   const latestTasks = useRef(new Map<string, PowerTask>());
 
   const run = useCallback(
-    async (device: Device, action: PowerAction) => {
+    async (device: Device, action: PowerAction, mode: StartMode = 'normal') => {
       const provider = providers.find(({id}) => id === device.provider)!;
       const key = deviceKey(device);
       const task = {action, startedAt: Date.now()};
@@ -46,7 +47,7 @@ export function usePowerActions({providers, notify, onFinished}: Options) {
       };
       try {
         await (action === 'start'
-          ? startDevice(provider, device, suggestLightProfile)
+          ? startDevice(provider, device, mode, suggestLightProfile)
           : provider.stop(device));
         if (isReplaced()) {
           return;

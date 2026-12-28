@@ -5,6 +5,7 @@ import {
   startDevice,
   type Device,
   type DeviceProvider,
+  type StartMode,
 } from '../modules/devices/index.js';
 import {withProgress} from './progress.js';
 import {providers} from './providers.js';
@@ -61,7 +62,10 @@ async function run(
 }
 
 /** Starts a device by name or id. @returns The process exit code. */
-export async function startCommand(query: string): Promise<number> {
+export async function startCommand(
+  query: string,
+  mode: StartMode,
+): Promise<number> {
   const device = await selectDevice(query);
   if (!device) {
     return 1;
@@ -72,10 +76,15 @@ export async function startCommand(query: string): Promise<number> {
     console.log(text.already(name, messages().states[state]));
     return state === 'stopping' ? 1 : 0;
   }
+  const provider = providerOf(device);
+  if (mode !== 'normal' && !provider.startModes?.includes(mode)) {
+    console.error(messages().list.onlyNormalStart(provider.label));
+    return 1;
+  }
   let slow = false;
   const exitCode = await run(
     text.starting(name),
-    startDevice(providerOf(device), device, () => (slow = true)),
+    startDevice(provider, device, mode, () => (slow = true)),
     text.ready(name),
     reason => text.startFailed(name, reason),
   );

@@ -1,7 +1,12 @@
 import {messages} from '../../shared/i18n/index.js';
 import {cpus, totalmem} from 'node:os';
 import {readRuntimeInfo} from '../../shared/android/runtimeInfo.js';
-import type {Device, DeviceProvider, SettingsEditor} from '../devices/index.js';
+import type {
+  Device,
+  DeviceProvider,
+  SettingsEditor,
+  StartMode,
+} from '../devices/index.js';
 import {readAvd, readAvds} from './data/avdFiles.js';
 import {startAvd, stopAvd} from './data/power.js';
 import {
@@ -46,12 +51,13 @@ async function requireSdk(): Promise<string> {
   return sdk;
 }
 
-async function start({id}: Device): Promise<void> {
+async function start({id}: Device, mode: StartMode = 'normal'): Promise<void> {
   const sdk = await requireSdk();
   const {config, directory} = await readAvd(sdk, id);
   const args = launchArguments(id, config, {
     hostCores: cpus().length,
-    coldBoot: await isSnapshotStale(directory),
+    mode,
+    snapshotStale: await isSnapshotStale(directory),
   });
   await startAvd(sdk, id, args);
 }
@@ -111,6 +117,7 @@ export const androidStudio: DeviceProvider = {
   isInstalled: async () => (await findSdk()) !== null,
   listDevices,
   start,
+  startModes: ['normal', 'cold', 'silent', 'headless'],
   stop,
   settings,
 };

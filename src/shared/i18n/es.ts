@@ -37,6 +37,9 @@ export const es: Messages = {
       `Los dispositivos de ${provider} todavía no se pueden configurar aquí`,
     remoteOnlyTv: 'El mando es solo para dispositivos Android TV',
     remoteStartFirst: name => `Abre ${name} primero para usar su mando`,
+    onlyNormalStart: provider =>
+      `Los dispositivos de ${provider} solo se abren de forma normal`,
+    alreadyStarted: name => `Apaga ${name} antes de abrirlo de otra forma`,
     configureInGenymotion:
       'Genymotion solo permite cambiar la configuración desde otras herramientas con licencia. Hazlo en la app de Genymotion',
     stopFirst: name => `Apaga ${name} antes de cambiar su configuración`,
@@ -50,6 +53,7 @@ export const es: Messages = {
     move: 'mover',
     start: 'abrir',
     stop: 'apagar',
+    startWith: 'opciones para abrir',
     configure: 'configurar',
     remote: 'mando',
     search: 'buscar',
@@ -63,6 +67,7 @@ export const es: Messages = {
     restore: 'restaurar original',
     save: 'guardar',
     back: 'volver',
+    cancel: 'cancelar',
   },
   power: {
     starting: name => `Abriendo ${name}`,
@@ -109,6 +114,18 @@ export const es: Messages = {
     microphoneHint:
       'Permite que el dispositivo escuche por el micrófono de tu equipo.',
   },
+  startModes: {
+    normal: {label: 'Normal', hint: 'Sigue donde lo dejaste, si puede.'},
+    cold: {
+      label: 'En frío',
+      hint: 'Arranca Android desde cero: tarda más, pero arregla un dispositivo en mal estado. Conserva tus datos.',
+    },
+    silent: {label: 'Sin sonido', hint: 'Sin sonido ni micrófono.'},
+    headless: {
+      label: 'Sin ventana',
+      hint: 'Sin ventana ni sonido, para pruebas automáticas. Apágalo desde aquí.',
+    },
+  },
   remote: {
     title: name => `Mando de ${name}`,
     ok: 'aceptar',
@@ -148,6 +165,11 @@ Comandos:
   start <nombre>  Abre un dispositivo y espera a que esté listo
   stop <nombre>   Apaga un dispositivo
 
+Opciones de start (solo Android Studio):
+  --cold          Arranca desde cero y conserva los datos
+  --silent        Sin sonido
+  --headless      Sin ventana ni sonido
+
 Opciones:
   -h, --help      Muestra esta ayuda
 
@@ -163,6 +185,8 @@ Si el SDK de Android está en otra carpeta, pon su ruta en ANDROID_HOME.`,
     invalidOption: option => `Opción no válida: ${option}`,
     unexpectedArgument: argument => `Argumento inesperado: ${argument}`,
     jsonOnlyWithList: '--json solo funciona con list',
+    modeOnlyWithStart: option => `${option} solo funciona con start`,
+    oneModeOnly: 'Usa solo una opción: --cold, --silent o --headless',
     whichDevice: command => `¿Qué dispositivo? emuctl ${command} <nombre>`,
     noSuchDevice: name =>
       `No hay ningún dispositivo llamado "${name}". Míralos con: emuctl list`,

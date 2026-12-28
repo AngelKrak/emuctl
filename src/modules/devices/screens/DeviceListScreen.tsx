@@ -9,6 +9,7 @@ import {KeyHints, type KeyHint} from '../../../shared/ui/KeyHints.js';
 import {NoticeLine} from '../../../shared/ui/NoticeLine.js';
 import {DeviceDetails} from '../components/DeviceDetails.js';
 import {DeviceRow} from '../components/DeviceRow.js';
+import {StartModePicker} from '../components/StartModePicker.js';
 import {deviceKey} from '../domain/listView.js';
 import {
   useDeviceListController,
@@ -28,9 +29,18 @@ export function DeviceListScreen(props: DeviceListProps) {
     ['Enter', hints.keepResults],
     ['Esc', hints.cancelSearch],
   ];
+  const startModeHints: KeyHint[] = [
+    ['←→', hints.change],
+    ['Enter', hints.start],
+    ['Esc', hints.cancel],
+  ];
+  const canChooseStart =
+    selected?.state === 'off' &&
+    providers.find(({id}) => id === selected.provider)?.startModes;
   const listHints: KeyHint[] = [
     ['↑↓', hints.move],
     ['Enter', selected && selected.state !== 'off' ? hints.stop : hints.start],
+    ...(canChooseStart ? [['o', hints.startWith] as const] : []),
     ['c', hints.configure],
     ...(selected?.isAndroidTv ? [['m', hints.remote] as const] : []),
     ['/', hints.search],
@@ -98,10 +108,20 @@ export function DeviceListScreen(props: DeviceListProps) {
             ? text.confirmStop(selected.name)
             : text.confirmStart[list.question](selected.name)}
         </Text>
+      ) : list.chosenMode ? (
+        <StartModePicker modes={list.startModes} chosen={list.chosenMode} />
       ) : (
         <NoticeLine notice={notice} />
       )}
-      <KeyHints hints={list.typing ? searchHints : listHints} />
+      <KeyHints
+        hints={
+          list.typing
+            ? searchHints
+            : list.chosenMode
+              ? startModeHints
+              : listHints
+        }
+      />
     </Box>
   );
 }

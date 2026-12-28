@@ -12,6 +12,7 @@ export type {
   SettingsForm,
   SettingsValues,
 } from './domain/settings.js';
+export type {StartMode} from './domain/startMode.js';
 export {useCatalog} from './hooks/useCatalog.js';
 export {usePowerActions} from './hooks/usePowerActions.js';
 export {DeviceListScreen} from './screens/DeviceListScreen.js';

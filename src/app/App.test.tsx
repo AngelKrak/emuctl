@@ -76,6 +76,7 @@ async function openApp(genymotionDevices: Device[] = []) {
     start: vi.fn(async () => {
       phone.state = 'on';
     }),
+    startModes: ['normal', 'cold', 'headless'],
     stop: vi.fn(async () => {
       phone.state = 'off';
     }),
@@ -255,6 +256,25 @@ test('explains that simulators cannot be configured', async () => {
   const {press, shows} = await openApp();
   await press(DOWN, 'c');
   await shows('iOS Simulator devices cannot be configured');
+});
+
+test('starts a device in another way, also after a warning', async () => {
+  const {android, press, shows, frame} = await openApp();
+  await press('o', RIGHT);
+  await shows('Boots Android from scratch');
+  await press(ESCAPE);
+  await vi.waitFor(() => expect(frame()).not.toContain('from scratch'));
+  expect(android.start).not.toHaveBeenCalled();
+
+  computer.waitingProcesses = 80;
+  await press('o', RIGHT, ENTER);
+  await shows('Your computer is very busy');
+  await press('y');
+  await shows('Pixel 10 is ready');
+  expect(android.start).toHaveBeenCalledWith(
+    expect.objectContaining({id: 'Pixel_10'}),
+    'cold',
+  );
 });
 
 test('explains where to configure a device when the tool cannot', async () => {

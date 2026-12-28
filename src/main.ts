@@ -29,7 +29,7 @@ switch (command.name) {
     process.exitCode = await listCommand({json: command.json});
     break;
   case 'start':
-    process.exitCode = await startCommand(command.device);
+    process.exitCode = await startCommand(command.device, command.mode);
     break;
   case 'stop':
     process.exitCode = await stopCommand(command.device);

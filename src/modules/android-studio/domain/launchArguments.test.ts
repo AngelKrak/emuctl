@@ -9,7 +9,7 @@ test.each([
   ['hw.cpu.ncore=2', 2, []],
   ['hw.cpu.ncore=4', 6, []],
 ])('%s on a computer with %i cores', (config, hostCores, extra) => {
-  const host = {hostCores, coldBoot: false};
+  const host = {hostCores, mode: 'normal', snapshotStale: false} as const;
   expect(launchArguments('Pixel', parseProperties(config), host)).toEqual([
     '-avd',
     'Pixel',
@@ -17,12 +17,19 @@ test.each([
   ]);
 });
 
-test('puts the cold boot option before the QEMU ones', () => {
-  const host = {hostCores: 4, coldBoot: true};
+test.each([
+  ['normal', true, ['-no-snapshot-load']],
+  ['cold', false, ['-no-snapshot-load']],
+  ['cold', true, ['-no-snapshot-load']],
+  ['silent', false, ['-no-audio']],
+  ['headless', true, ['-no-window', '-no-audio', '-no-snapshot-load']],
+] as const)('%s with stale=%s', (mode, snapshotStale, options) => {
+  const host = {hostCores: 4, mode, snapshotStale};
+  // QEMU takes everything that follows its option.
   expect(launchArguments('Pixel', new Map(), host)).toEqual([
     '-avd',
     'Pixel',
-    '-no-snapshot-load',
+    ...options,
     '-qemu',
     '-smp',
     '3',

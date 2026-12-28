@@ -59,6 +59,11 @@ Sale de la carpeta de la imagen y de `tag.ids`: `playstore`, `google_apis` o `go
 no lo dicen. No mirar si está `com.android.vending`: puede existir sin ser la tienda. En Genymotion no hay etiqueta; con el dispositivo
 encendido se consultan los paquetes `com.google.android.gms` y `com.android.vending`.
 
+### Modos de arranque
+
+`-no-window` y `-no-audio` cargan la misma instantánea que el arranque normal (7 y 8 s en `Pixel_Tablet`). No usar `-no-snapshot-save`:
+según la ayuda del emulador, abandona los cambios de la sesión.
+
 ### Mando de Android TV
 
 - Teclas: `input keyevent <código>`. Admite varios códigos en una llamada: 1 tardó 0,7 s y 3 tardaron 1,7 s en `Television_4K`.

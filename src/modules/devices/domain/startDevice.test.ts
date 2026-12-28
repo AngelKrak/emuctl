@@ -37,7 +37,7 @@ test.each([
 ])('%s', async (_, duration, suggestsLightProfile, calls) => {
   const onSlowStart = vi.fn();
   const provider = providerThatTakes(duration, suggestsLightProfile);
-  const started = startDevice(provider, DEVICE, onSlowStart);
+  const started = startDevice(provider, DEVICE, 'normal', onSlowStart);
   await vi.runAllTimersAsync();
   await started;
   expect(onSlowStart).toHaveBeenCalledTimes(calls);
