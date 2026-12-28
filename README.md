@@ -2,18 +2,56 @@
 
 List, configure and launch Android emulators, Genymotion devices and iOS simulators from one place in the terminal.
 
-> In development and not published yet: for now it only lists devices. The plan is in [docs/PLAN.md](docs/PLAN.md).
+> In development and not published yet. The plan is in [docs/PLAN.md](docs/PLAN.md).
 
 ## Usage
 
 ```sh
-emuctl list          # every device with its state, system, screen, page size and serial
-emuctl list --json   # the same for scripts; unknown values are null
+emuctl
 ```
 
-Only installed tools are listed. Cores are shown for running devices, because the real number may differ from the configured one.
+This opens a menu with every device in one list. The keys that work are always shown at the bottom:
 
-It runs on macOS. The Android SDK is found through `ANDROID_HOME`, `ANDROID_SDK_ROOT` or its default folder.
+| Key | Action |
+|---|---|
+| `↑` `↓` | Move |
+| `Enter` | Start the device, or stop it if it is running (it asks first) |
+| `c` | Configure: screen, memory, cores, graphics, cameras and microphone |
+| `/` | Search by name, system or Google software (`play store`, `google apis`, `open source`) |
+| `Tab` | Filter by Android Studio, Genymotion or iOS |
+| `r` | Refresh now (it also updates by itself) |
+| `i` | Switch between English and Spanish |
+| `q` | Quit; running devices stay open |
+
+The list updates by itself, also when you start or stop a device elsewhere. Before starting one more device than the computer can handle
+well, or while it is very busy, the menu warns you.
+
+### Settings
+
+Pick each value with `←` `→` and save with `Enter`. Press `l` for the light profile, which makes the device run faster, and `o` to go back
+to the original settings: a copy is kept before the first change.
+
+Only Android Studio devices can be configured for now, and they must be stopped.
+
+### Language
+
+English and Spanish. It follows the language of the terminal or the system until you press `i`; that choice is saved in
+`~/.config/emuctl/preferences.json`. Delete the file to detect the language again.
+
+### Scripts
+
+```sh
+emuctl list --json    # unknown values are null
+emuctl start <name>   # waits until the device is ready
+emuctl stop <name>
+```
+
+`<name>` is the name or the id of the device.
+
+### Requirements
+
+macOS, and at least one of Android Studio, Genymotion or Xcode. The Android SDK is found through `ANDROID_HOME`, `ANDROID_SDK_ROOT` or
+its default folder.
 
 ## Development
 
@@ -25,5 +63,5 @@ npm run typecheck
 npm run lint
 npm test
 npm run build
-node dist/main.js list
+node dist/main.js
 ```

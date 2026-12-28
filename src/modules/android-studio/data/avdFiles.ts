@@ -6,6 +6,7 @@ import {avdHome} from './sdkPaths.js';
 /** The files that describe an AVD, already parsed. */
 export type AvdFiles = {
   id: string;
+  directory: string;
   config: Properties;
   /** `build.prop` of its system image; empty if the image is not installed. */
   imageProperties: Properties;
@@ -27,7 +28,8 @@ async function readProperties(path: string): Promise<Properties> {
   }
 }
 
-async function readAvd(sdk: string, id: string): Promise<AvdFiles> {
+/** Reads the files of one AVD. */
+export async function readAvd(sdk: string, id: string): Promise<AvdFiles> {
   const home = avdHome();
   const pointer = await readProperties(join(home, `${id}.ini`));
   const directory = pointer.get('path') ?? join(home, `${id}.avd`);
@@ -35,6 +37,7 @@ async function readAvd(sdk: string, id: string): Promise<AvdFiles> {
   const image = config.get('image.sysdir.1');
   return {
     id,
+    directory,
     config,
     imageProperties: image
       ? await readProperties(join(sdk, image, 'build.prop'))

@@ -1,4 +1,5 @@
 import type {Device, ProviderId} from './device.js';
+import type {SettingsEditor} from './settings.js';
 
 /** What each emulator family implements to appear in the catalog. */
 export interface DeviceProvider {
@@ -7,4 +8,10 @@ export interface DeviceProvider {
   readonly label: string;
   isInstalled(): Promise<boolean>;
   listDevices(): Promise<Device[]>;
+  /** Starts a stopped device and resolves when it is ready to use. */
+  start(device: Device): Promise<void>;
+  /** Stops a running device and resolves when it is off. */
+  stop(device: Device): Promise<void>;
+  /** Missing when the devices of this provider cannot be configured. */
+  readonly settings?: SettingsEditor;
 }

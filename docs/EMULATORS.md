@@ -12,7 +12,8 @@ Comprobado el 2026-12-28 en un Mac Intel de 4 núcleos con macOS 15.7, emulator 
 - Consultas a un dispositivo encendido: por el socket del servidor adb (puerto 5037), no con el ejecutable, que reinicia el
   servidor si las versiones no coinciden.
 - Arranque listo: `adb -s <serial> shell getprop sys.boot_completed` devuelve `1`.
-- Apagar: `adb -s <serial> emu kill`.
+- Apagar: `adb -s <serial> emu kill`. No usa el servidor adb. La consola se cierra antes que el proceso, que sigue guardando el estado:
+  esperar a que termine el PID de `hardware-qemu.ini.lock`.
 - Crear: `avdmanager create avd -n <nombre> -k <imagen> -d <dispositivo>`, en `cmdline-tools/latest/bin`. Necesita Java.
 
 ### Núcleos
@@ -40,7 +41,19 @@ final del comando: `-qemu -smp 3`. Comprobar con `adb shell nproc`.
 | `showDeviceFrame`, `skin.dynamic` | `no` |
 | `skin.name`, `skin.path` | `720x1616`, `_no_skin` |
 
-Después de cambiar la pantalla hay que arrancar en frío (`-no-snapshot-load`). Los datos se conservan.
+Después de cambiar la pantalla hay que arrancar en frío (`-no-snapshot-load`). Los datos se conservan. `emuctl` lo hace solo cuando
+`config.ini` es más nuevo que `snapshots/default_boot/snapshot.pb`.
+
+En los plegables (`hw.sensor.hinge=yes`) la bisagra está en píxeles de la pantalla original: no cambiarla.
+
+`hw.gpu.mode=auto` puede elegir dibujo por software (SwiftShader). En el equipo de prueba, una tableta de 2560x1600 no terminó de
+arrancar en 6 minutos: casi todo el tiempo se fue en `composer3-service.ranchu`. Usar `host`.
+
+### Play Store, Google APIs o código abierto
+
+Sale de la carpeta de la imagen y de `tag.ids`: `playstore`, `google_apis` o `google-tv`, y `default` o `aosp*`. `android-desktop` y `android-tv`
+no lo dicen. No mirar si está `com.android.vending`: puede existir sin ser la tienda. En Genymotion no hay etiqueta; con el dispositivo
+encendido se consultan los paquetes `com.google.android.gms` y `com.android.vending`.
 
 ### 16 KB
 

@@ -1,3 +1,5 @@
+import {formatDuration} from './formatDuration.js';
+import {messages} from './i18n/index.js';
 import {spawn} from 'node:child_process';
 
 const DEFAULT_TIMEOUT_MS = 30_000;
@@ -42,13 +44,17 @@ export function runCommand(
         resolve(stdout);
         return;
       }
-      const reason = signal
-        ? `stopped by ${signal}`
-        : `exited with code ${exitCode}`;
+      const {exited, timedOut, killed} = messages().errors;
+      let reason = exited(executable, exitCode);
+      if (child.killed) {
+        reason = timedOut(executable, formatDuration(timeoutMs));
+      } else if (signal) {
+        reason = killed(executable, signal);
+      }
       const detail = stderr.trim();
       reject(
         new CommandError(
-          `${executable} ${reason}${detail ? `: ${detail}` : ''}`,
+          detail ? `${reason}: ${detail}` : reason,
           exitCode,
           stdout,
         ),

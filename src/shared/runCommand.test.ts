@@ -30,6 +30,6 @@ test('rejects when the executable does not exist', async () => {
 test('stops a command that takes too long', async () => {
   const script = 'setInterval(() => {}, 1000)';
   await expect(runCommand(node, ['-e', script], 200)).rejects.toThrow(
-    'SIGTERM',
+    'timed out',
   );
 });

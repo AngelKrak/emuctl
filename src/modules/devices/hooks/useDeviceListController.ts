@@ -1,0 +1,180 @@
+import {isYes, messages} from '../../../shared/i18n/index.js';
+import {useApp, useInput, useWindowSize} from 'ink';
+import {useState} from 'react';
+import type {Notice} from '../../../shared/ui/NoticeLine.js';
+import type {Catalog} from '../domain/catalog.js';
+import type {Device, ProviderId} from '../domain/device.js';
+import {deviceKey, filterDevices, firstVisibleRow} from '../domain/listView.js';
+import type {DeviceProvider} from '../domain/provider.js';
+import {startWarning, type StartWarning} from '../domain/startWarning.js';
+import {readComputerLoad} from '../data/computerLoad.js';
+import {useDeviceSearch} from './useDeviceSearch.js';
+import type {PowerAction, PowerTasks} from './usePowerActions.js';
+
+/** Lines around the list: title, tabs, details, notice and key hints. */
+const RESERVED_ROWS = 13;
+const MIN_LIST_ROWS = 3;
+
+/** What the user has to confirm: stopping, or starting despite a warning. */
+type Question = 'stop' | StartWarning;
+
+export type DeviceListProps = {
+  providers: readonly DeviceProvider[];
+  catalog: Catalog;
+  loading: boolean;
+  tasks: PowerTasks;
+  notice: Notice | null;
+  /** Device selected at first, to come back to it from another screen. */
+  initialKey: string | null;
+  notify: (notice: Notice | null) => void;
+  onPower: (device: Device, action: PowerAction) => void;
+  onConfigure: (device: Device) => void;
+  onRefresh: () => void;
+  onChangeLanguage: () => void;
+};
+
+/** State and keyboard of the device list. */
+export function useDeviceListController(props: DeviceListProps) {
+  const {providers, catalog, tasks, notify} = props;
+  const {exit} = useApp();
+  const {rows} = useWindowSize();
+  const finder = useDeviceSearch();
+  const [provider, setProvider] = useState<ProviderId | null>(null);
+  const [selectedKey, setSelectedKey] = useState(props.initialKey);
+  const [asked, setAsked] = useState<Question | null>(null);
+
+  const tabs = [
+    {id: null, label: messages().list.all},
+    ...providers.filter(({id}) =>
+      catalog.devices.some(device => device.provider === id),
+    ),
+  ];
+  const devices = filterDevices(catalog.devices, {
+    provider,
+    search: finder.search,
+  });
+  const selectedIndex = Math.max(
+    0,
+    devices.findIndex(device => deviceKey(device) === selectedKey),
+  );
+  const selected = devices[selectedIndex];
+  if (!selectedKey && selected) {
+    // Pinned so that the selection follows its device when the order changes.
+    setSelectedKey(deviceKey(selected));
+  }
+  // It may have started or stopped from outside while the question was open.
+  const stillApplies =
+    asked && selected && (asked === 'stop') === (selected.state !== 'off');
+  const question = stillApplies ? asked : null;
+  if (asked && !question) {
+    setAsked(null);
+  }
+  const listRows = Math.max(MIN_LIST_ROWS, rows - RESERVED_ROWS);
+  const firstRow = firstVisibleRow(selectedIndex, devices.length, listRows);
+
+  const move = (step: number) => {
+    const last = devices.length - 1;
+    const next = devices[Math.max(0, Math.min(selectedIndex + step, last))];
+    if (next) {
+      setSelectedKey(deviceKey(next));
+    }
+  };
+
+  const nextTab = (step: number) => {
+    const current = tabs.findIndex(({id}) => id === provider);
+    setProvider(tabs[(current + step + tabs.length) % tabs.length]!.id);
+  };
+
+  const togglePower = (device: Device) => {
+    const task = tasks.get(deviceKey(device));
+    if (task) {
+      const {stillStarting, stillStopping} = messages().list;
+      const explain = task.action === 'start' ? stillStarting : stillStopping;
+      notify({tone: 'info', text: explain(device.name)});
+      return;
+    }
+    setSelectedKey(deviceKey(device));
+    if (device.state !== 'off') {
+      setAsked('stop');
+      return;
+    }
+    const running = catalog.devices.filter(
+      other => other.state !== 'off' || tasks.has(deviceKey(other)),
+    );
+    const warning = startWarning(running.length, readComputerLoad());
+    if (warning) {
+      setAsked(warning);
+    } else {
+      props.onPower(device, 'start');
+    }
+  };
+
+  const configure = (device: Device) => {
+    const owner = providers.find(({id}) => id === device.provider);
+    if (!owner?.settings) {
+      notify({
+        tone: 'info',
+        text: messages().list.notConfigurable(owner?.label ?? ''),
+      });
+    } else if (device.state !== 'off' || tasks.has(deviceKey(device))) {
+      notify({
+        tone: 'info',
+        text: messages().list.stopFirst(device.name),
+      });
+    } else {
+      props.onConfigure(device);
+    }
+  };
+
+  useInput((input, key) => {
+    if (question) {
+      setAsked(null);
+      if (selected && isYes(input)) {
+        props.onPower(selected, question === 'stop' ? 'stop' : 'start');
+      }
+      return;
+    }
+    if (key.upArrow || key.downArrow) {
+      move(key.upArrow ? -1 : 1);
+      return;
+    }
+    if (key.pageUp || key.pageDown) {
+      move(key.pageUp ? -listRows : listRows);
+      return;
+    }
+    if (finder.typing) {
+      finder.type(input, key);
+      return;
+    }
+
+    notify(null);
+    if (key.return && selected) {
+      togglePower(selected);
+    } else if (key.tab || key.leftArrow || key.rightArrow) {
+      nextTab(key.leftArrow || key.shift ? -1 : 1);
+    } else if (key.escape) {
+      finder.clear();
+    } else if (input === 'c' && selected) {
+      configure(selected);
+    } else if (input === '/') {
+      finder.open();
+    } else if (input === 'r') {
+      props.onRefresh();
+    } else if (input === 'i') {
+      props.onChangeLanguage();
+    } else if (input === 'q') {
+      exit();
+    }
+  });
+
+  return {
+    tabs,
+    activeTab: provider,
+    search: finder.search,
+    typing: finder.typing,
+    devices,
+    visibleDevices: devices.slice(firstRow, firstRow + listRows),
+    selected,
+    question,
+  };
+}

@@ -11,6 +11,7 @@ function device(name: string, state: Device['state'] = 'off'): Device {
     state,
     system: null,
     apiLevel: null,
+    flavor: null,
     screen: null,
     serial: null,
     cores: null,
@@ -24,6 +25,8 @@ function provider(overrides: Partial<DeviceProvider>): DeviceProvider {
     label: 'Genymotion',
     isInstalled: async () => true,
     listDevices: async () => [],
+    start: async () => {},
+    stop: async () => {},
     ...overrides,
   };
 }
@@ -58,7 +61,10 @@ test('hides providers that are not installed', async () => {
 test('keeps the other devices when a provider fails', async () => {
   const catalog = await loadCatalog([
     provider({listDevices: () => Promise.reject(new Error('timed out'))}),
-    provider({listDevices: async () => [device('Pixel 9')]}),
+    provider({
+      id: 'ios-simulators',
+      listDevices: async () => [device('Pixel 9')],
+    }),
   ]);
   expect(catalog.devices).toHaveLength(1);
   expect(catalog.failures).toEqual([

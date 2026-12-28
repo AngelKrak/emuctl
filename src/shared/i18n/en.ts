@@ -1,0 +1,165 @@
+/** Every text of the interface in English, which defines what others translate. */
+export const en = {
+  states: {
+    off: 'off',
+    starting: 'starting',
+    on: 'on',
+    stopping: 'stopping',
+  },
+  flavors: {
+    'play-store': 'Play Store',
+    'google-apis': 'Google APIs',
+    'open-source': 'Open source',
+  },
+  list: {
+    all: 'All',
+    summary: (total: number, running: number) =>
+      `${total} devices, ${running} running`,
+    loading: 'looking for devices...',
+    search: 'Search:',
+    empty: 'No devices to show.',
+    nothingInstalled:
+      'Install Android Studio, Genymotion or Xcode to see devices here.',
+    failure: (provider: string, reason: string) =>
+      `Could not list ${provider} devices: ${reason}`,
+    confirmStop: (name: string) =>
+      `Stop ${name}? Press y to stop it, any other key to cancel`,
+    confirmStart: {
+      'too-many-devices': (name: string) =>
+        `Other devices are running and this could slow down your computer. Press y to start ${name} anyway, any other key to cancel`,
+      busy: (name: string) =>
+        `Your computer is very busy and it would start slowly. Press y to start ${name} anyway, any other key to cancel`,
+    },
+    stillStarting: (name: string) => `${name} is still starting`,
+    stillStopping: (name: string) => `${name} is still stopping`,
+    notConfigurable: (provider: string) =>
+      `${provider} devices cannot be configured here yet`,
+    stopFirst: (name: string) => `Stop ${name} first to change its settings`,
+  },
+  details: {
+    density: (dpi: number) => ` at ${dpi} dpi`,
+    pages: (kilobytes: number) => `${kilobytes} KB pages`,
+    cores: (count: number) => `${count} ${count === 1 ? 'core' : 'cores'}`,
+  },
+  hints: {
+    move: 'move',
+    start: 'start',
+    stop: 'stop',
+    configure: 'configure',
+    search: 'search',
+    filter: 'filter',
+    refresh: 'refresh',
+    quit: 'quit',
+    keepResults: 'keep results',
+    cancelSearch: 'cancel search',
+    change: 'change',
+    lightProfile: 'light profile (faster)',
+    restore: 'restore original',
+    save: 'save',
+    back: 'back',
+  },
+  power: {
+    starting: (name: string) => `Starting ${name}`,
+    stopping: (name: string) => `Stopping ${name}`,
+    ready: (name: string) => `${name} is ready`,
+    off: (name: string) => `${name} is off`,
+    startFailed: (name: string, reason: string) =>
+      `Could not start ${name}: ${reason}`,
+    stopFailed: (name: string, reason: string) =>
+      `Could not stop ${name}: ${reason}`,
+    already: (name: string, state: string) => `${name} is already ${state}`,
+  },
+  settings: {
+    title: (name: string) => `Settings of ${name}`,
+    reading: 'Reading settings...',
+    saving: 'Saving...',
+    changed: 'changed',
+    confirmDiscard:
+      'Leave without saving? Press y to leave, any other key to stay',
+    confirmRestore:
+      'Go back to the original settings? Press y to restore them, any other key to cancel',
+    saved: (name: string) =>
+      `${name} saved. The changes apply the next time it starts`,
+    restored: (name: string) => `${name} is back to its original settings`,
+    on: 'On',
+    off: 'Off',
+    screen: 'Screen',
+    screenHint: 'Fewer pixels run smoother. The content keeps its size.',
+    memory: 'Memory',
+    memoryHint: 'Taken from your computer while the device runs.',
+    cores: 'Processor cores',
+    coresHint: 'One core always stays free for your computer.',
+    graphics: 'Graphics',
+    graphicsHint:
+      'The graphics card is the fastest. Use software if you see glitches.',
+    graphicsAuto: 'Automatic',
+    graphicsHost: "Computer's graphics card",
+    graphicsSoftware: 'Software (slow, most compatible)',
+    cameras: 'Cameras',
+    camerasHint: 'Simulated cameras use processor time when an app opens them.',
+    microphone: 'Microphone',
+    microphoneHint:
+      "Lets the device listen through your computer's microphone.",
+  },
+  table: {
+    name: 'NAME',
+    state: 'STATE',
+    system: 'SYSTEM',
+    google: 'GOOGLE',
+    screen: 'SCREEN',
+    pages: 'PAGES',
+    cores: 'CORES',
+    serial: 'SERIAL',
+    provider: 'PROVIDER',
+  },
+  cli: {
+    usage: `Usage: emuctl [command]
+
+Without a command it opens an interactive menu.
+
+Commands:
+  list [--json]  Show Android Studio, Genymotion and iOS devices
+  start <name>   Start a device and wait until it is ready
+  stop <name>    Stop a device
+
+Options:
+  -h, --help     Show this help
+
+<name> is the name or the id of the device.`,
+    needsTerminal: 'The menu needs an interactive terminal.',
+    noDevices: 'There are no devices yet.',
+    nothingInstalled: `No emulators found. Install at least one of these:
+  Android Studio  https://developer.android.com/studio
+  Genymotion      https://www.genymotion.com/product-desktop/download/
+  Xcode           https://developer.apple.com/xcode/
+If the Android SDK is in a custom folder, set ANDROID_HOME to its path.`,
+    unknownCommand: (command: string) => `Unknown command: ${command}`,
+    invalidOption: (option: string) => `Invalid option: ${option}`,
+    unexpectedArgument: (argument: string) =>
+      `Unexpected argument: ${argument}`,
+    jsonOnlyWithList: '--json only works with list',
+    whichDevice: (command: string) => `Which device? emuctl ${command} <name>`,
+    noSuchDevice: (name: string) =>
+      `There is no device named "${name}". See them with: emuctl list`,
+    severalDevices: (name: string) =>
+      `Several devices are named "${name}". Use the id:`,
+  },
+  errors: {
+    notInstalled: (tool: string) => `${tool} is not installed`,
+    stopBeforeSettings: 'Stop the device before changing its settings',
+    emulatorClosed: 'The emulator closed before Android finished booting',
+    stillBooting: (duration: string, log: string) =>
+      `Android is still booting after ${duration}. Log: ${log}`,
+    stillClosing: (serial: string) => `${serial} is still closing`,
+    exited: (tool: string, code: number | null) =>
+      `${tool} exited with code ${code}`,
+    timedOut: (tool: string, duration: string) =>
+      `${tool} timed out after ${duration}`,
+    killed: (tool: string, signal: string) =>
+      `${tool} was stopped by ${signal}`,
+    languageNotSaved: (reason: string) =>
+      `The language could not be saved: ${reason}`,
+  },
+};
+
+export type Messages = typeof en;

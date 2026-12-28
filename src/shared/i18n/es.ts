@@ -1,0 +1,160 @@
+import type {Messages} from './en.js';
+
+/** Every text of the interface in Spanish. */
+export const es: Messages = {
+  states: {
+    off: 'apagado',
+    starting: 'iniciando',
+    on: 'encendido',
+    stopping: 'apagando',
+  },
+  flavors: {
+    'play-store': 'Play Store',
+    'google-apis': 'Google APIs',
+    'open-source': 'Open source',
+  },
+  list: {
+    all: 'Todos',
+    summary: (total, running) => `${total} dispositivos, ${running} en marcha`,
+    loading: 'buscando dispositivos...',
+    search: 'Buscar:',
+    empty: 'No hay dispositivos para mostrar.',
+    nothingInstalled:
+      'Instala Android Studio, Genymotion o Xcode para ver dispositivos aquí.',
+    failure: (provider, reason) =>
+      `No se pudieron leer los dispositivos de ${provider}: ${reason}`,
+    confirmStop: name =>
+      `¿Apagar ${name}? Pulsa s para apagarlo o cualquier otra tecla para cancelar`,
+    confirmStart: {
+      'too-many-devices': name =>
+        `Ya hay otros dispositivos en marcha y tu equipo podría ir lento. Pulsa s para abrir ${name} de todos modos o cualquier otra tecla para cancelar`,
+      busy: name =>
+        `Tu equipo está muy ocupado y tardaría en arrancar. Pulsa s para abrir ${name} de todos modos o cualquier otra tecla para cancelar`,
+    },
+    stillStarting: name => `${name} todavía se está iniciando`,
+    stillStopping: name => `${name} todavía se está apagando`,
+    notConfigurable: provider =>
+      `Los dispositivos de ${provider} todavía no se pueden configurar aquí`,
+    stopFirst: name => `Apaga ${name} antes de cambiar su configuración`,
+  },
+  details: {
+    density: dpi => ` a ${dpi} dpi`,
+    pages: kilobytes => `páginas de ${kilobytes} KB`,
+    cores: count => `${count} ${count === 1 ? 'núcleo' : 'núcleos'}`,
+  },
+  hints: {
+    move: 'mover',
+    start: 'abrir',
+    stop: 'apagar',
+    configure: 'configurar',
+    search: 'buscar',
+    filter: 'filtrar',
+    refresh: 'actualizar',
+    quit: 'salir',
+    keepResults: 'ver resultados',
+    cancelSearch: 'cancelar búsqueda',
+    change: 'cambiar',
+    lightProfile: 'perfil ligero (más rápido)',
+    restore: 'restaurar original',
+    save: 'guardar',
+    back: 'volver',
+  },
+  power: {
+    starting: name => `Abriendo ${name}`,
+    stopping: name => `Apagando ${name}`,
+    ready: name => `${name} está listo`,
+    off: name => `${name} está apagado`,
+    startFailed: (name, reason) => `No se pudo abrir ${name}: ${reason}`,
+    stopFailed: (name, reason) => `No se pudo apagar ${name}: ${reason}`,
+    already: (name, state) => `${name} ya está ${state}`,
+  },
+  settings: {
+    title: name => `Configuración de ${name}`,
+    reading: 'Leyendo la configuración...',
+    saving: 'Guardando...',
+    changed: 'cambiado',
+    confirmDiscard:
+      '¿Salir sin guardar? Pulsa s para salir o cualquier otra tecla para seguir',
+    confirmRestore:
+      '¿Volver a la configuración original? Pulsa s para restaurarla o cualquier otra tecla para cancelar',
+    saved: name =>
+      `${name} guardado. Los cambios se aplican la próxima vez que se abra`,
+    restored: name => `${name} volvió a su configuración original`,
+    on: 'Sí',
+    off: 'No',
+    screen: 'Pantalla',
+    screenHint:
+      'Con menos píxeles va más fluido. El contenido conserva su tamaño.',
+    memory: 'Memoria',
+    memoryHint: 'Se toma de tu equipo mientras el dispositivo está abierto.',
+    cores: 'Núcleos',
+    coresHint: 'Siempre queda un núcleo libre para tu equipo.',
+    graphics: 'Gráficos',
+    graphicsHint:
+      'La tarjeta gráfica es lo más rápido. Usa software si ves fallos.',
+    graphicsAuto: 'Automático',
+    graphicsHost: 'Tarjeta gráfica del equipo',
+    graphicsSoftware: 'Software (lento, más compatible)',
+    cameras: 'Cámaras',
+    camerasHint:
+      'Las cámaras simuladas gastan procesador cuando una app las abre.',
+    microphone: 'Micrófono',
+    microphoneHint:
+      'Permite que el dispositivo escuche por el micrófono de tu equipo.',
+  },
+  table: {
+    name: 'NOMBRE',
+    state: 'ESTADO',
+    system: 'SISTEMA',
+    google: 'GOOGLE',
+    screen: 'PANTALLA',
+    pages: 'PÁGINAS',
+    cores: 'NÚCLEOS',
+    serial: 'SERIAL',
+    provider: 'PROVEEDOR',
+  },
+  cli: {
+    usage: `Uso: emuctl [comando]
+
+Sin comando abre un menú interactivo.
+
+Comandos:
+  list [--json]   Muestra los dispositivos de Android Studio, Genymotion e iOS
+  start <nombre>  Abre un dispositivo y espera a que esté listo
+  stop <nombre>   Apaga un dispositivo
+
+Opciones:
+  -h, --help      Muestra esta ayuda
+
+<nombre> es el nombre o el id del dispositivo.`,
+    needsTerminal: 'El menú necesita una terminal interactiva.',
+    noDevices: 'Todavía no hay dispositivos.',
+    nothingInstalled: `No se encontró ningún emulador. Instala al menos uno:
+  Android Studio  https://developer.android.com/studio
+  Genymotion      https://www.genymotion.com/product-desktop/download/
+  Xcode           https://developer.apple.com/xcode/
+Si el SDK de Android está en otra carpeta, pon su ruta en ANDROID_HOME.`,
+    unknownCommand: command => `Comando desconocido: ${command}`,
+    invalidOption: option => `Opción no válida: ${option}`,
+    unexpectedArgument: argument => `Argumento inesperado: ${argument}`,
+    jsonOnlyWithList: '--json solo funciona con list',
+    whichDevice: command => `¿Qué dispositivo? emuctl ${command} <nombre>`,
+    noSuchDevice: name =>
+      `No hay ningún dispositivo llamado "${name}". Míralos con: emuctl list`,
+    severalDevices: name =>
+      `Hay varios dispositivos llamados "${name}". Usa el id:`,
+  },
+  errors: {
+    notInstalled: tool => `${tool} no está instalado`,
+    stopBeforeSettings:
+      'Apaga el dispositivo antes de cambiar su configuración',
+    emulatorClosed: 'El emulador se cerró antes de que Android arrancara',
+    stillBooting: (duration, log) =>
+      `Android sigue arrancando después de ${duration}. Registro: ${log}`,
+    stillClosing: serial => `${serial} todavía se está cerrando`,
+    exited: (tool, code) => `${tool} terminó con el código ${code}`,
+    timedOut: (tool, duration) => `${tool} no respondió en ${duration}`,
+    killed: (tool, signal) => `${tool} fue detenido por ${signal}`,
+    languageNotSaved: reason => `No se pudo guardar el idioma: ${reason}`,
+  },
+};

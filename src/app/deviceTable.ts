@@ -1,18 +1,8 @@
-import type {Device, ProviderId} from '../modules/devices/index.js';
+import {messages} from '../shared/i18n/index.js';
+import {type Device, type ProviderId} from '../modules/devices/index.js';
 
 const COLUMN_GAP = '  ';
 const UNKNOWN = '-';
-
-const HEADER = [
-  'NAME',
-  'STATE',
-  'SYSTEM',
-  'SCREEN',
-  'PAGES',
-  'CORES',
-  'SERIAL',
-  'PROVIDER',
-];
 
 function describeSystem({system, apiLevel}: Device): string {
   if (!apiLevel) {
@@ -34,18 +24,31 @@ export function formatDeviceTable(
   devices: readonly Device[],
   providerLabels: ReadonlyMap<ProviderId, string>,
 ): string {
+  const {table: titles} = messages();
+  const header = [
+    titles.name,
+    titles.state,
+    titles.system,
+    titles.google,
+    titles.screen,
+    titles.pages,
+    titles.cores,
+    titles.serial,
+    titles.provider,
+  ];
   const rows = devices.map(device => [
     device.name,
-    device.state,
+    messages().states[device.state],
     describeSystem(device),
+    device.flavor ? messages().flavors[device.flavor] : UNKNOWN,
     describeScreen(device),
     device.pageSizeKb ? `${device.pageSizeKb} KB` : UNKNOWN,
     device.cores ? String(device.cores) : UNKNOWN,
     device.serial ?? UNKNOWN,
     providerLabels.get(device.provider) ?? device.provider,
   ]);
-  const table = [HEADER, ...rows];
-  const widths = HEADER.map((_, column) =>
+  const table = [header, ...rows];
+  const widths = header.map((_, column) =>
     Math.max(...table.map(row => row[column]!.length)),
   );
   return table

@@ -1,0 +1,229 @@
+import {render} from 'ink-testing-library';
+import {afterEach, expect, test, vi} from 'vitest';
+import type {
+  Device,
+  DeviceProvider,
+  SettingsForm,
+} from '../modules/devices/index.js';
+import {saveLanguage, setLanguage} from '../shared/i18n/index.js';
+import {App} from './App.js';
+
+const computer = vi.hoisted(() => ({cores: 4, waitingProcesses: 1}));
+
+vi.mock('../modules/devices/data/computerLoad.js', () => ({
+  readComputerLoad: () => computer,
+}));
+
+vi.mock('../shared/i18n/languageStore.js', () => ({
+  readSavedLanguage: async () => null,
+  saveLanguage: vi.fn(async () => {}),
+}));
+
+const ENTER = '\r';
+const RIGHT = '\u001B[C';
+const DOWN = '\u001B[B';
+const ESCAPE = '\u001B';
+
+const FORM: SettingsForm = {
+  settings: [
+    {
+      key: 'memory',
+      label: 'Memory',
+      hint: '',
+      value: '2048',
+      options: [
+        {value: '2048', label: '2 GB'},
+        {value: '4096', label: '4 GB'},
+      ],
+    },
+  ],
+  lightProfile: {memory: '4096'},
+  canRestore: false,
+};
+
+function device(overrides: Partial<Device>): Device {
+  return {
+    provider: 'android-studio',
+    id: 'Pixel_10',
+    name: 'Pixel 10',
+    state: 'off',
+    system: 'Android 17',
+    apiLevel: '37.0',
+    flavor: 'google-apis',
+    screen: null,
+    serial: null,
+    cores: null,
+    pageSizeKb: 16,
+    ...overrides,
+  };
+}
+
+/** Opens the interface with a phone that can be configured and a simulator. */
+async function openApp() {
+  const phone = device({});
+  const android = {
+    id: 'android-studio',
+    label: 'Android Studio',
+    isInstalled: async () => true,
+    listDevices: async () => [{...phone}],
+    start: vi.fn(async () => {
+      phone.state = 'on';
+    }),
+    stop: vi.fn(async () => {
+      phone.state = 'off';
+    }),
+    settings: {
+      read: async () => FORM,
+      save: vi.fn(async () => {}),
+      restore: vi.fn(async () => {}),
+    },
+  } satisfies DeviceProvider;
+  const ios: DeviceProvider = {
+    id: 'ios-simulators',
+    label: 'iOS Simulator',
+    isInstalled: async () => true,
+    listDevices: async () => [
+      device({provider: 'ios-simulators', id: 'udid', name: 'iPhone 16e'}),
+    ],
+    start: () => Promise.reject(new Error('no space left')),
+    stop: async () => {},
+  };
+
+  const {stdin, lastFrame} = render(<App providers={[android, ios]} />);
+  const shows = (text: string) =>
+    vi.waitFor(() => expect(lastFrame()).toContain(text), {timeout: 5_000});
+  const press = async (...keys: string[]) => {
+    for (const key of keys) {
+      stdin.write(key);
+      // Ink waits this long to tell Escape from the start of an arrow key.
+      await new Promise(resolve => setTimeout(resolve, 50));
+    }
+  };
+  await shows('2 devices, 0 running');
+  return {phone, android, press, shows, frame: () => lastFrame() ?? ''};
+}
+
+// Each key press waits for Ink, which adds up on a busy computer.
+vi.setConfig({testTimeout: 20_000});
+
+afterEach(() => {
+  setLanguage('en');
+  computer.waitingProcesses = 1;
+});
+
+test('starts a device and asks before stopping it', async () => {
+  const {android, press, shows} = await openApp();
+  await press(ENTER);
+  await shows('Pixel 10 is ready');
+  await shows('1 running');
+
+  await press(ENTER);
+  await shows('Stop Pixel 10?');
+  await press('n');
+  expect(android.stop).not.toHaveBeenCalled();
+
+  await press(ENTER, 'y');
+  await shows('Pixel 10 is off');
+  expect(android.stop).toHaveBeenCalledOnce();
+});
+
+test('explains why a device did not start', async () => {
+  const {press, shows} = await openApp();
+  await press(DOWN, ENTER);
+  await shows('Could not start iPhone 16e: no space left');
+});
+
+test('changes a setting and saves only that', async () => {
+  const {android, press, shows} = await openApp();
+  await press('c');
+  await shows('‹ 2 GB ›');
+  await press(RIGHT);
+  await shows('‹ 4 GB ›');
+  await press(ENTER);
+  await shows('Pixel 10 saved');
+  expect(android.settings.save).toHaveBeenCalledWith(
+    expect.objectContaining({id: 'Pixel_10'}),
+    {memory: '4096'},
+  );
+});
+
+test('does not lose unsaved changes without asking', async () => {
+  const {android, press, shows} = await openApp();
+  await press('c');
+  await shows('Memory');
+  await press('l', ESCAPE);
+  await shows('Leave without saving?');
+  await press('y');
+  await shows('2 devices');
+  expect(android.settings.save).not.toHaveBeenCalled();
+});
+
+test('explains that simulators cannot be configured', async () => {
+  const {press, shows} = await openApp();
+  await press(DOWN, 'c');
+  await shows('iOS Simulator devices cannot be configured');
+});
+
+test('searches while typing, even letters that are shortcuts', async () => {
+  const {press, shows, frame} = await openApp();
+  await press('/', ...'iphone c');
+  await shows('Search: iphone c');
+  await press('\u007F', '\u007F');
+  expect(frame()).toContain('iPhone 16e');
+  expect(frame()).not.toContain('Pixel 10');
+});
+
+test('changes the language on the spot and remembers it', async () => {
+  const {android, press, shows} = await openApp();
+  await press('i');
+  await shows('2 dispositivos, 0 en marcha');
+  expect(saveLanguage).toHaveBeenCalledWith('es');
+
+  await press(ENTER);
+  await shows('Pixel 10 está listo');
+  await press(ENTER, 's');
+  await shows('Pixel 10 está apagado');
+  expect(android.stop).toHaveBeenCalledOnce();
+});
+
+test('notices a device that is started or stopped outside the tool', async () => {
+  const {phone, shows} = await openApp();
+  phone.state = 'on';
+  await shows('2 devices, 1 running');
+  phone.state = 'off';
+  await shows('2 devices, 0 running');
+});
+
+test('forgets the question when the device stops by itself', async () => {
+  const {phone, android, press, shows, frame} = await openApp();
+  await press(ENTER);
+  await shows('1 running');
+  await press(ENTER);
+  await shows('Stop Pixel 10?');
+  phone.state = 'off';
+  await shows('0 running');
+  expect(frame()).not.toContain('Stop Pixel 10?');
+  await press('y');
+  expect(android.stop).not.toHaveBeenCalled();
+});
+
+test('warns before starting a device on a busy computer', async () => {
+  const {android, press, shows} = await openApp();
+  computer.waitingProcesses = 80;
+  await press(ENTER);
+  await shows('Your computer is very busy');
+  await press('n');
+  expect(android.start).not.toHaveBeenCalled();
+  await press(ENTER, 'y');
+  await shows('Pixel 10 is ready');
+});
+
+test('warns before starting a second device', async () => {
+  const {press, shows} = await openApp();
+  await press(ENTER);
+  await shows('1 running');
+  await press(DOWN, ENTER);
+  await shows('Other devices are running');
+  await press('y');
+  await shows('Could not start iPhone 16e');
+});

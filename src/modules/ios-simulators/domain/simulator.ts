@@ -79,6 +79,7 @@ export function toDevice(simulator: Simulator, screen: Screen | null): Device {
     state: stateOf(simulator),
     system: simulator.runtime,
     apiLevel: null,
+    flavor: null,
     screen,
     serial: null,
     cores: null,

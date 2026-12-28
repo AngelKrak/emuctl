@@ -1,6 +1,12 @@
 import {CommandError} from '../../shared/runCommand.js';
 import type {Device, DeviceProvider, Screen} from '../devices/index.js';
-import {hasSimctl, readDeviceProfile, readSimulators} from './data/simctl.js';
+import {
+  bootSimulator,
+  shutdownSimulator,
+  hasSimctl,
+  readDeviceProfile,
+  readSimulators,
+} from './data/simctl.js';
 import {parseScreen, parseSimulators, toDevice} from './domain/simulator.js';
 
 async function readScreen(bundlePath: string): Promise<Screen | null> {
@@ -15,9 +21,11 @@ async function readScreen(bundlePath: string): Promise<Screen | null> {
   }
 }
 
+/** Screens never change, so each device type is read only once. */
+const screens = new Map<string, Promise<Screen | null>>();
+
 async function listDevices(): Promise<Device[]> {
   const simulators = parseSimulators(await readSimulators());
-  const screens = new Map<string, Promise<Screen | null>>();
   for (const {bundlePath} of simulators) {
     if (bundlePath && !screens.has(bundlePath)) {
       screens.set(bundlePath, readScreen(bundlePath));
@@ -39,4 +47,6 @@ export const iosSimulators: DeviceProvider = {
   label: 'iOS Simulator',
   isInstalled: hasSimctl,
   listDevices,
+  start: ({id}) => bootSimulator(id),
+  stop: ({id}) => shutdownSimulator(id),
 };

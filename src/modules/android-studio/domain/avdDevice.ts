@@ -1,6 +1,7 @@
 import type {RuntimeInfo} from '../../../shared/android/runtimeInfo.js';
 import {readPositiveInt, type Properties} from '../../../shared/properties.js';
 import type {Device, DeviceState, Screen} from '../../devices/index.js';
+import {readFlavor} from './imageFlavor.js';
 
 type AvdDescription = {
   id: string;
@@ -52,6 +53,7 @@ export function toDevice(avd: AvdDescription): Device {
     state: stateOf(running),
     system: release ? `Android ${release}` : null,
     apiLevel: readApiLevel(config),
+    flavor: readFlavor(config),
     screen: readScreen(config),
     serial: running?.serial ?? null,
     cores: running?.info.cores ?? null,

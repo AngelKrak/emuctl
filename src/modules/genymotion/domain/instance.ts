@@ -1,5 +1,5 @@
 import type {RuntimeInfo} from '../../../shared/android/runtimeInfo.js';
-import type {Device, DeviceState} from '../../devices/index.js';
+import type {AndroidFlavor, Device, DeviceState} from '../../devices/index.js';
 
 /** The fields of `gmtool admin list` that the tool uses. */
 export type Instance = {
@@ -31,6 +31,17 @@ function stateOf(instance: Instance, info: RuntimeInfo | null): DeviceState {
   return instance.state === 'on' && info?.booted !== false ? 'on' : 'starting';
 }
 
+/** Genymotion images are open source: Google software is installed later. */
+function flavorOf(info: RuntimeInfo | null): AndroidFlavor | null {
+  if (!info?.google) {
+    return null;
+  }
+  if (info.google.playServices) {
+    return info.google.playStore ? 'play-store' : 'google-apis';
+  }
+  return 'open-source';
+}
+
 /** Describes an instance; `info` is only available while it runs. */
 export function toDevice(instance: Instance, info: RuntimeInfo | null): Device {
   const image = instance.recipe?.osimage;
@@ -42,6 +53,7 @@ export function toDevice(instance: Instance, info: RuntimeInfo | null): Device {
     state: stateOf(instance, info),
     system: release ? `Android ${release}` : null,
     apiLevel: image?.api_version ?? null,
+    flavor: flavorOf(info),
     screen: info?.resolution ? {...info.resolution, density: null} : null,
     serial: runningSerial(instance),
     cores: info?.cores ?? null,

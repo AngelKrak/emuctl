@@ -2,6 +2,9 @@ export type ProviderId = 'android-studio' | 'genymotion' | 'ios-simulators';
 
 export type DeviceState = 'off' | 'starting' | 'on' | 'stopping';
 
+/** Google software that an Android image includes. */
+export type AndroidFlavor = 'play-store' | 'google-apis' | 'open-source';
+
 export type Screen = {
   width: number;
   height: number;
@@ -23,6 +26,8 @@ export type Device = {
   system: string | null;
   /** Android API level; `null` on iOS. */
   apiLevel: string | null;
+  /** `null` on iOS and when it cannot be known. */
+  flavor: AndroidFlavor | null;
   screen: Screen | null;
   /** adb serial, only while the device is running. */
   serial: string | null;

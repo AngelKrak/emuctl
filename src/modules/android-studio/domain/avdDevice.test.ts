@@ -15,7 +15,13 @@ tag.ids=google_apis,page_size_16kb`),
   running: null,
 };
 
-const info = {booted: true, cores: 1, pageSizeKb: 16, resolution: null};
+const info = {
+  booted: true,
+  cores: 1,
+  pageSizeKb: 16,
+  resolution: null,
+  google: null,
+};
 
 test('describes a stopped AVD from its files', () => {
   expect(toDevice(avd)).toEqual({
@@ -25,6 +31,7 @@ test('describes a stopped AVD from its files', () => {
     state: 'off',
     system: 'Android 17',
     apiLevel: '37.0',
+    flavor: 'google-apis',
     screen: {width: 720, height: 1616, density: 280},
     serial: null,
     cores: null,
