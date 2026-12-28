@@ -128,7 +128,7 @@ npm test
 npm run build
 ```
 
-Lo que se sabe de cada emulador está en [docs/EMULATORS.md](docs/EMULATORS.md), y lo que viene después, en [docs/PLAN.md](docs/PLAN.md).
+Lo que se sabe de cada emulador está en [docs/EMULATORS.md](docs/EMULATORS.md).
 
 ## Licencia
 

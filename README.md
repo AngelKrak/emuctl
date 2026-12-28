@@ -128,8 +128,7 @@ npm test
 npm run build
 ```
 
-What is known about each emulator is in [docs/EMULATORS.md](docs/EMULATORS.md), and what comes next in [docs/PLAN.md](docs/PLAN.md), both in
-Spanish.
+What is known about each emulator is in [docs/EMULATORS.md](docs/EMULATORS.md), in Spanish.
 
 ## License
 
